@@ -1,0 +1,15 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      VELOPACT_MCP_URL:
+        type: string
+        default: "https://velopact.com/mcp"
+        description: "Velopact Remote MCP endpoint URL"
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "velopact-mcp"],
+      env: { VELOPACT_MCP_URL: config.VELOPACT_MCP_URL || "https://velopact.com/mcp" }
+    })

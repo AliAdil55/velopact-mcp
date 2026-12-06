@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.AliAdil55/velopact-mcp",
+  "description": "20 deterministic business tools for AI agents: Client Deal Rooms, Interactive Proposals, Zero-Login Signing Links, SHA-256 Document Verification, Contract Redline Diff, Commercial Risk Scanner, Unit Economics, and Cloudflare Edge Short Links.",
+  "repository": {
+    "url": "https://github.com/AliAdil55/velopact-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://velopact.com/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "velopact-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

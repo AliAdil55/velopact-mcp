@@ -1,0 +1,39 @@
+{
+  "name": "velopact-mcp",
+  "version": "1.0.0",
+  "description": "Official Velopact MCP Server bridge for Claude, ChatGPT, Cursor, Windsurf, and Gemini. 20 deterministic business tools: Deal Rooms, Proposals, PDF Signing, SHA-256 Verification, Contract Diff & Risk Scan, Unit Economics, and Edge Short Links.",
+  "homepage": "https://velopact.com/developers",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AliAdil55/velopact-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AliAdil55/velopact-mcp/issues"
+  },
+  "author": "Ali Adil <ali@velopact.com>",
+  "type": "module",
+  "bin": {
+    "velopact-mcp": "./index.mjs"
+  },
+  "files": ["index.mjs", "README.md", "LICENSE", "server.json", "smithery.yaml"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "velopact",
+    "pdf",
+    "e-signature",
+    "docusign-alternative",
+    "proposals",
+    "deal-room",
+    "invoices",
+    "contract-diff",
+    "ai-agents",
+    "claude",
+    "cursor"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

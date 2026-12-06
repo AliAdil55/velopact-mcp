@@ -70,3 +70,9 @@ Give **Claude, ChatGPT, Cursor, Windsurf, Cline, and Gemini** real business exec
 
 ## License
 MIT © [Velopact](https://velopact.com)
+
+## Glama MCP Listing
+
+Browse Velopact's 20 tools, inspect quality scores, or test live with MCP Inspector on [Glama](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp):
+
+[![Velopact MCP connector](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp)

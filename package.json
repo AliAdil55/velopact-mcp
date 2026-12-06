@@ -5,7 +5,7 @@
   "homepage": "https://velopact.com/developers",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AliAdil55/velopact-mcp.git"
+    "url": "git+https://github.com/AliAdil55/velopact-mcp.git"
   },
   "bugs": {
     "url": "https://github.com/AliAdil55/velopact-mcp/issues"
@@ -13,7 +13,7 @@
   "author": "Ali Adil <ali@velopact.com>",
   "type": "module",
   "bin": {
-    "velopact-mcp": "./index.mjs"
+    "velopact-mcp": "index.mjs"
   },
   "files": ["index.mjs", "README.md", "LICENSE", "server.json", "smithery.yaml"],
   "keywords": [

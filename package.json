@@ -1,7 +1,7 @@
 {
   "name": "velopact-mcp",
-  "version": "1.5.0",
-  "description": "Official 44-tool Remote MCP server for Velopact 105+ Business & AI OS: AI Prompt Injection Firewall, Google OSV CVE Scanner, Feature Flags, PPP+VAT Pricing, OG Image API, Webhook Bins, Deal Rooms & $2,388 Startup Grant.",
+  "version": "1.6.0",
+  "description": "Velopact Private AI & 107+ Business OS — 46-Tool Remote MCP Server (Glimind A 100/100).",
   "homepage": "https://velopact.com/developers",
   "repository": {
     "type": "git",

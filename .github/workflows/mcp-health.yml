@@ -1,0 +1,44 @@
+name: MCP Live Health & Conformance Check
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  verify-mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify MCP 2025-11-25 initialize, 32 tools, 4 prompts & Origin 403
+        run: |
+          node -e '
+            async function post(body, headers = {}) {
+              const res = await fetch("https://velopact.com/mcp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...headers },
+                body: JSON.stringify(body)
+              });
+              return { status: res.status, json: await res.json().catch(() => null) };
+            }
+            (async () => {
+              const bad = await post({ jsonrpc: "2.0", id: 0, method: "ping" }, { Origin: "https://evil.example" });
+              if (bad.status !== 403) throw new Error("Expected 403 on foreign origin, got " + bad.status);
+
+              const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "ci", version: "1.0" } } });
+              if (init.status !== 200 || init.json?.result?.protocolVersion !== "2025-11-25") throw new Error("Init failed");
+
+              const tools = await post({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+              const list = tools.json?.result?.tools || [];
+              if (list.length < 32) throw new Error("Expected >=32 tools, got " + list.length);
+              for (const t of list) {
+                if (!t.annotations || !t.outputSchema) throw new Error("Missing annotations/outputSchema on " + t.name);
+              }
+
+              const prompts = await post({ jsonrpc: "2.0", id: 3, method: "prompts/list" });
+              if ((prompts.json?.result?.prompts || []).length < 4) throw new Error("Expected >=4 prompts");
+
+              console.log("PASS: MCP 2025-11-25 verified,", list.length, "tools, Origin 403 enforced.");
+            })();
+          '

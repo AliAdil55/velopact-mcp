@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "velopact": {
+      "type": "http",
+      "url": "https://velopact.com/mcp"
+    }
+  }
+}

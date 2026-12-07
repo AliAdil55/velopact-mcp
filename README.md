@@ -1,8 +1,11 @@
 # Velopact MCP Server (`velopact-mcp`)
 
+[![MCP Live Health](https://github.com/AliAdil55/velopact-mcp/actions/workflows/mcp-health.yml/badge.svg)](https://github.com/AliAdil55/velopact-mcp/actions/workflows/mcp-health.yml)
+[![Velopact MCP connector](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp)
+
 Give **Claude, ChatGPT, Codex, Cursor, Windsurf, Cline, and Gemini** real business execution hands with **32 fully annotated deterministic tools** and **4 executive workflow prompts** powered by [Velopact](https://velopact.com) (56-in-1 Local-First Business OS on Cloudflare Edge).
 
-- **Live Remote MCP Endpoint (Zero Install):** `https://velopact.com/mcp` (Streamable HTTP JSON-RPC 2.0, **`2025-06-18`**, `structuredContent`, 100% tool annotations & parameter descriptions)
+- **Live Remote MCP Endpoint (Zero Install):** `https://velopact.com/mcp` (Streamable HTTP JSON-RPC 2.0, **`2025-11-25` / `2025-06-18`**, `outputSchema` + `structuredContent`, strict `Origin` protection, Glimind **A 96/100**)
 - **Live Playground & Config Generator:** [velopact.com/developers](https://velopact.com/developers)
 - **Autonomous Deal-to-Cash AI Agent:** [velopact.com/agent](https://velopact.com/agent)
 - **Modular Custom Stack Builder:** [velopact.com/build-your-plan](https://velopact.com/build-your-plan)

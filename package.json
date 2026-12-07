@@ -1,7 +1,7 @@
 {
   "name": "velopact-mcp",
-  "version": "1.4.0",
-  "description": "Official Velopact MCP Server (protocol 2025-11-25, Glimind A 96/100) for Claude, ChatGPT, Codex, Cursor, Windsurf, and Gemini. 38 fully annotated deterministic business & startup infrastructure tools + 12 Edge REST APIs: Deal Rooms, Tracked Decks, Trust Centers, Email Deliverability & Disposable Blocker, SSL/Security Headers Audit, OpenGraph Unfurler, Webhook Signer, Edge Geo-IP, GEO Audit, and Velopact for Startups ($1,548 + 100k API credits free).",
+  "version": "1.5.0",
+  "description": "Official 44-tool Remote MCP server for Velopact 105+ Business & AI OS: AI Prompt Injection Firewall, Google OSV CVE Scanner, Feature Flags, PPP+VAT Pricing, OG Image API, Webhook Bins, Deal Rooms & $2,388 Startup Grant.",
   "homepage": "https://velopact.com/developers",
   "repository": {
     "type": "git",
@@ -15,7 +15,13 @@
   "bin": {
     "velopact-mcp": "index.mjs"
   },
-  "files": ["index.mjs", "README.md", "LICENSE", "server.json", "smithery.yaml"],
+  "files": [
+    "index.mjs",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "smithery.yaml"
+  ],
   "keywords": [
     "mcp",
     "model-context-protocol",

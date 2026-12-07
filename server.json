@@ -1,14 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.velopact/velopact-mcp",
-  "title": "Velopact 101-in-1 Business OS",
-  "description": "38 MCP tools + 12 Edge APIs + $1,548 Startup Grant: Deal Rooms, Email Verify, SSL Audit, OG, GEO.",
+  "title": "Velopact 105+ Business & AI OS",
+  "description": "44 tools: AI Prompt Firewall, OSV CVE Scan, Flags, PPP/VAT, Deal Rooms & $2,388 Startup Grant.",
   "repository": {
     "url": "https://github.com/AliAdil55/velopact-mcp",
     "source": "github"
   },
   "websiteUrl": "https://velopact.com/startups",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "remotes": [
     {
       "type": "streamable-http",

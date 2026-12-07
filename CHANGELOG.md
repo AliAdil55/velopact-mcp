@@ -1,3 +1,15 @@
+## [1.5.0] - 2026-12-07
+### Added
+- **6 New AI & Startup Infrastructure MCP Tools (44 total):**
+  - `velopact_ai_prompt_guard` — Sub-10ms Prompt Injection & PII Firewall + GPT-4o/Claude/Gemini token cost estimator.
+  - `velopact_scan_dependency_cves` — Real-time Google OSV.dev CVE vulnerability scanner for npm/PyPI/Go/crates.io.
+  - `velopact_calculate_ppp_vat_pricing` — Live ECB FX + 24-country VAT/GST + PPP localized SaaS pricing calculator.
+  - `velopact_generate_og_card_url` — Instant 1200x630 monochrome SVG social card URL generator.
+  - `velopact_evaluate_feature_flags` — Deterministic SHA-256 percentage rollout feature flag evaluator.
+  - `velopact_create_webhook_bin` — Live webhook receiver & payload inspector endpoint creator (`/wh/<id>`).
+- **Domain-Scoped MCP Packs:** Connect focused 12-tool packs via `/mcp?pack=ai`, `/mcp?pack=growth`, or `/mcp?pack=deals` for ultra-low agent token overhead.
+- **Velopact for Startups Grant Upgraded:** $2,388 Scale OS (12 months free, 35 seats, 105+ tools) + 100,000 Edge API & MCP credits ($4,188+ combined value, zero VC required).
+
 # Changelog
 
 ## [1.3.0] - 2026-12-07

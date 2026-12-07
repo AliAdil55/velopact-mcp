@@ -4,12 +4,12 @@
 [![MCP server status](https://glimind.com/badge/mcp-registry%2Fcom.velopact%2Fvelopact-mcp.svg)](https://glimind.com/server/mcp-registry%2Fcom.velopact%2Fvelopact-mcp?ref=badge)
 [![Velopact MCP connector](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp)
 
-Give **Claude, ChatGPT, Codex, Cursor, Windsurf, Cline, and Gemini** real business & developer infrastructure hands with **38 fully annotated deterministic tools**, **12 Production Cloudflare Edge REST APIs**, and **4 executive workflow prompts** powered by [Velopact](https://velopact.com) (101-in-1 Local-First Business OS on Cloudflare Edge).
+Give **Claude, ChatGPT, Codex, Cursor, Windsurf, Cline, and Gemini** real business & developer infrastructure hands with **38 fully annotated deterministic tools**, **12 Production Cloudflare Edge REST APIs**, and **4 executive workflow prompts** powered by [Velopact](https://velopact.com) (105+-in-1 Local-First Business OS on Cloudflare Edge).
 
-> **Velopact for Startups (No VC Required):** Early-stage startups (bootstrapped, pre-seed, seed, or accelerator under `$1M ARR`) get **12 months of Velopact Scale (`$1,548` value, 35 seats, all 101 tools) + 100,000 free Edge API & MCP credits** at [velopact.com/startups](https://velopact.com/startups). Accelerators & VCs can reserve fast-track codes at [velopact.com/startups/partners](https://velopact.com/startups/partners).
+> **Velopact for Startups (No VC Required):** Early-stage startups (bootstrapped, pre-seed, seed, or accelerator under `$1M ARR`) get **12 months of Velopact Scale (`$2,388` value, 35 seats, all 105+ tools) + 100,000 free Edge API & MCP credits** at [velopact.com/startups](https://velopact.com/startups). Accelerators & VCs can reserve fast-track codes at [velopact.com/startups/partners](https://velopact.com/startups/partners).
 
 - **Live Remote MCP Endpoint (Zero Install):** `https://velopact.com/mcp` (Streamable HTTP JSON-RPC 2.0, **`2025-11-25` / `2025-06-18`**, `outputSchema` + `structuredContent`, strict `Origin` protection, Glimind **A 96/100**)
-- **Startup Grant Program (`$1,548` + 100k Credits):** [velopact.com/startups](https://velopact.com/startups)
+- **Startup Grant Program (`$2,388` + 100k Credits):** [velopact.com/startups](https://velopact.com/startups)
 - **Personal Account Dashboard & API Console:** [velopact.com/dashboard](https://velopact.com/dashboard)
 - **Live Playground & Config Generator:** [velopact.com/developers](https://velopact.com/developers)
 - **Autonomous Deal-to-Cash AI Agent:** [velopact.com/agent](https://velopact.com/agent)
@@ -83,13 +83,13 @@ Give **Claude, ChatGPT, Codex, Cursor, Windsurf, Cline, and Gemini** real busine
 | 29 | `velopact_generate_pitch_deck` | Generate a structured 8-slide investor or enterprise sales pitch deck outline |
 | 30 | `velopact_generate_excel_csv` | Generate clean RFC-4180 CSV spreadsheets with optional SUM/AVG Excel formula rows |
 | 31 | `velopact_convert_html_to_markdown` | Convert raw HTML snippets or pages into token-efficient Markdown for agents |
-| 32 | `velopact_run_deal_recipe` | Tool #101 Autonomous Recipe: risk audit + VAT math + SHA-256 + live Cloudflare D1 Deal Room |
+| 32 | `velopact_run_deal_recipe` | Tool #105+ Autonomous Recipe: risk audit + VAT math + SHA-256 + live Cloudflare D1 Deal Room |
 | 33 | `velopact_verify_email_deliverability` | Live Cloudflare DoH MX/SPF/DMARC check + 50+ disposable email blocker (ZeroBounce replacement) |
 | 34 | `velopact_audit_ssl_security_headers` | Audit HTTPS TLS, HSTS preload, CSP, X-Frame-Options, CORS & `security.txt` (A+ to D grade) |
 | 35 | `velopact_unfurl_opengraph_preview` | Extract rich link preview metadata (`og:title`, `description`, `og:image`, favicon, canonical) |
 | 36 | `velopact_sign_verify_webhook` | Stripe-compatible HMAC-SHA256 webhook signer & constant-time verifier with replay check |
 | 37 | `velopact_check_edge_geo_context` | Real-time Cloudflare Edge geolocation, localized currency, EU/GDPR flag & VAT check |
-| 38 | `velopact_startup_grant_program` | Official details & eligibility for Velopact for Startups (`$1,548` Scale + 100,000 API credits free) |
+| 38 | `velopact_startup_grant_program` | Official details & eligibility for Velopact for Startups (`$2,388` Scale + 100,000 API credits free) |
 
 ### 4 Executive MCP Prompts (`prompts/list`)
 - `deal_to_cash_dubai_uae` — End-to-end DIFC / UAE deal flow with 5% VAT, risk scan & live Deal Room
@@ -110,3 +110,9 @@ MIT © [Velopact](https://velopact.com)
 Browse Velopact's 32 tools, inspect quality scores, or test live with MCP Inspector on [Glama](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp):
 
 [![Velopact MCP connector](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp)
+
+## Focused MCP Tool Packs (Zero Context Bloat for Cursor & Claude)
+- Full 44-tool suite: `https://velopact.com/mcp`
+- AI Security & Dev Pack (12 tools — AI Guard, OSV CVE Scan, Feature Flags, Webhook Bins): `https://velopact.com/mcp?pack=ai`
+- Startup Growth & Pricing Pack (12 tools — PPP+VAT, Dynamic OG Cards, Short Links, GEO): `https://velopact.com/mcp?pack=growth`
+- Commercial Deals & Signing Pack (12 tools — Deal Rooms, Proposals, e-Sign, SHA-256): `https://velopact.com/mcp?pack=deals`

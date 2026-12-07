@@ -1,14 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.velopact/velopact-mcp",
-  "title": "Velopact 40-in-1 Business OS",
-  "description": "20 business tools for AI agents: Deal Rooms, Proposals, PDF Signing, Contract Diff & Links.",
+  "title": "Velopact 56-in-1 Business OS",
+  "description": "32 annotated MCP 2025-06-18 business tools & 4 prompts: Deal Rooms, Tracked Decks, Trust Centers, Signing, GEO & DNS Audits.",
   "repository": {
     "url": "https://github.com/AliAdil55/velopact-mcp",
     "source": "github"
   },
   "websiteUrl": "https://velopact.com/developers",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "remotes": [
     {
       "type": "streamable-http",

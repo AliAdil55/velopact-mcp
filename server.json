@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.velopact/velopact-mcp",
   "title": "Velopact 56-in-1 Business OS",
-  "description": "32 annotated MCP 2025-06-18 business tools & 4 prompts: Deal Rooms, Tracked Decks, Trust Centers, Signing, GEO & DNS Audits.",
+  "description": "32 MCP business tools & 4 prompts: Deal Rooms, Tracked Decks, Trust Centers, Signing, GEO & DNS.",
   "repository": {
     "url": "https://github.com/AliAdil55/velopact-mcp",
     "source": "github"

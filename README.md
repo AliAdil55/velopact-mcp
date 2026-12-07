@@ -1,6 +1,7 @@
 # Velopact MCP Server (`velopact-mcp`)
 
 [![MCP Live Health](https://github.com/AliAdil55/velopact-mcp/actions/workflows/mcp-health.yml/badge.svg)](https://github.com/AliAdil55/velopact-mcp/actions/workflows/mcp-health.yml)
+[![MCP server status](https://glimind.com/badge/mcp-registry%2Fcom.velopact%2Fvelopact-mcp.svg)](https://glimind.com/server/mcp-registry%2Fcom.velopact%2Fvelopact-mcp?ref=badge)
 [![Velopact MCP connector](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.velopact/velopact-mcp)
 
 Give **Claude, ChatGPT, Codex, Cursor, Windsurf, Cline, and Gemini** real business execution hands with **32 fully annotated deterministic tools** and **4 executive workflow prompts** powered by [Velopact](https://velopact.com) (56-in-1 Local-First Business OS on Cloudflare Edge).

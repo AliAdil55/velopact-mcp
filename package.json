@@ -1,7 +1,7 @@
 {
   "name": "velopact-mcp",
-  "version": "1.3.0",
-  "description": "Official Velopact MCP Server (protocol 2025-06-18) for Claude, ChatGPT, Codex, Cursor, Windsurf, and Gemini. 32 fully annotated deterministic business tools + 4 workflow prompts: Deal Rooms, Tracked Decks (DocSend), Trust Centers (Vanta-Lite), Proposals, PDF Signing, Email DNS & GEO Audits, PII Scrubbing, UAE/UK/EU VAT, SVG Charts & Diagrams, and Atomic Deal Recipes.",
+  "version": "1.4.0",
+  "description": "Official Velopact MCP Server (protocol 2025-11-25, Glimind A 96/100) for Claude, ChatGPT, Codex, Cursor, Windsurf, and Gemini. 38 fully annotated deterministic business & startup infrastructure tools + 12 Edge REST APIs: Deal Rooms, Tracked Decks, Trust Centers, Email Deliverability & Disposable Blocker, SSL/Security Headers Audit, OpenGraph Unfurler, Webhook Signer, Edge Geo-IP, GEO Audit, and Velopact for Startups ($1,548 + 100k API credits free).",
   "homepage": "https://velopact.com/developers",
   "repository": {
     "type": "git",

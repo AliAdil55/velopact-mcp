@@ -1,14 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.velopact/velopact-mcp",
-  "title": "Velopact 56-in-1 Business OS",
-  "description": "32 MCP business tools & 4 prompts: Deal Rooms, Tracked Decks, Trust Centers, Signing, GEO & DNS.",
+  "title": "Velopact 101-in-1 Business OS",
+  "description": "38 MCP tools + 12 Edge APIs + $1,548 Startup Grant: Deal Rooms, Email Verify, SSL Audit, OG, GEO.",
   "repository": {
     "url": "https://github.com/AliAdil55/velopact-mcp",
     "source": "github"
   },
-  "websiteUrl": "https://velopact.com/developers",
-  "version": "1.3.0",
+  "websiteUrl": "https://velopact.com/startups",
+  "version": "1.4.0",
   "remotes": [
     {
       "type": "streamable-http",

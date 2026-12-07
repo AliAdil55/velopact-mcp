@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.velopact/velopact-mcp",
   "title": "Velopact Private AI & 107+ Business OS",
-  "description": "46 tools: Private Airplane-Mode AI, Voice Studio, velopact-guard, AI Firewall, OSV CVE Scan & $2,988 Startup Grant.",
+  "description": "46 tools: Private Airplane-Mode AI, Voice Studio, AI Firewall, CVE Scan & $2,988 Grant.",
   "repository": {
     "url": "https://github.com/AliAdil55/velopact-mcp",
     "source": "github"

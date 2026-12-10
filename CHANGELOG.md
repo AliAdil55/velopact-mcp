@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 (2026-12-10)
+- 1.0.0 reported sealValid=false for genuine sealed documents. Fixed. (Rebuilt bundled `sdk-bundle.mjs` from `@velopact/sign@1.0.1` so `velopact_local_download_signed`, `velopact_local_archive`, and `velopact_local_verify_file` read `publicJwk` from `/.well-known/velopact-seal.json`.)
+- Added `additionalProperties: false` to all five local tool input schemas.
+
 ## 2.0.0 (2026-12-10)
 - Added local zero-knowledge stdio MCP server mode (default for `npx -y velopact-mcp`) powered by `@velopact/sign` crypto with zero external runtime dependencies.
 - Added 5 local tools: `velopact_local_create_room`, `velopact_local_status`, `velopact_local_download_signed`, `velopact_local_archive`, `velopact_local_verify_file`.

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "velopact-mcp",
   "display_name": "Velopact Zero-Knowledge E-Sign (Local MCP)",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Encrypts PDFs locally with AES-256-GCM on your machine and creates Velopact signing rooms. Servers receive ciphertext only.",
   "long_description": "Local zero-knowledge MCP server for Velopact. Reads and encrypts PDFs or Markdown drafts on your machine, uploads only ciphertext to Velopact, stores room keys locally in ~/.velopact/rooms.json (0600), and returns signing links for you to review and share. Never signs on your behalf and never emails links automatically.",
   "author": {

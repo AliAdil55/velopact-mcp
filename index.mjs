@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Velopact MCP Server v2.0.0 (Node 20+, zero runtime npm dependencies).
+ * Velopact MCP Server v2.0.1 (Node 20+, zero runtime npm dependencies).
  *
  * Default mode (stdio): Local zero-knowledge MCP server. Reads and encrypts PDFs
  * on this machine using AES-256-GCM before uploading ciphertext to Velopact.
@@ -23,7 +23,7 @@ import {
 } from './sdk-bundle.mjs'
 import { markdownToPdfBytes } from './markdown-pdf.mjs'
 
-const VERSION = '2.0.0'
+const VERSION = '2.0.1'
 const MAX_PDF_BYTES = 10 * 1024 * 1024
 const NEXT_STEP_AGENT_LOCAL =
   'Show the links to the user and ask them to share each link with its signer. Do not send the links yourself.'
@@ -135,6 +135,7 @@ const LOCAL_TOOLS = [
               step: { type: 'integer', minimum: 1, maximum: 5 },
             },
             required: ['name'],
+            additionalProperties: false,
           },
         },
         order: { type: 'string', enum: ['parallel', 'sequential', 'steps'] },
@@ -142,6 +143,7 @@ const LOCAL_TOOLS = [
         note: { type: 'string', description: 'Optional encrypted note for signers.' },
       },
       required: ['title', 'signers'],
+      additionalProperties: false,
     },
     annotations: {
       title: 'Create encrypted signing room locally',
@@ -161,6 +163,7 @@ const LOCAL_TOOLS = [
         roomId: { type: 'string', description: 'Room ID previously saved in ~/.velopact/rooms.json.' },
       },
       required: ['roomId'],
+      additionalProperties: false,
     },
     annotations: {
       title: 'Check signing room status',
@@ -181,6 +184,7 @@ const LOCAL_TOOLS = [
         outputPath: { type: 'string', description: 'Destination path where the verified signed PDF will be written.' },
       },
       required: ['roomId', 'outputPath'],
+      additionalProperties: false,
     },
     annotations: {
       title: 'Download verified signed PDF',
@@ -201,6 +205,7 @@ const LOCAL_TOOLS = [
         outputPath: { type: 'string', description: 'Destination path for the signed PDF (.manifest.json written beside it).' },
       },
       required: ['roomId', 'outputPath'],
+      additionalProperties: false,
     },
     annotations: {
       title: 'Archive signed PDF and manifest',
@@ -220,6 +225,7 @@ const LOCAL_TOOLS = [
         filePath: { type: 'string', description: 'Path to a local PDF file to hash and verify.' },
       },
       required: ['filePath'],
+      additionalProperties: false,
     },
     annotations: {
       title: 'Verify local PDF hash',

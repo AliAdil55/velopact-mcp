@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.velopact/velopact-mcp",
+  "title": "Velopact MCP Server",
+  "description": "Zero-knowledge e-signatures (AES-256-GCM). Local stdio package encrypts PDFs on your machine before upload; remote Streamable HTTP server exposes 12 core tools on /mcp and 56 on /mcp/all.",
+  "version": "2.0.0",
+  "websiteUrl": "https://velopact.com/agents",
+  "icons": [
+    {
+      "src": "https://velopact.com/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "velopact-mcp",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://velopact.com/mcp"
+    }
+  ]
+}

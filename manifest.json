@@ -1,0 +1,68 @@
+{
+  "manifest_version": "0.3",
+  "name": "velopact-mcp",
+  "display_name": "Velopact Zero-Knowledge E-Sign (Local MCP)",
+  "version": "2.0.0",
+  "description": "Encrypts PDFs locally with AES-256-GCM on your machine and creates Velopact signing rooms. Servers receive ciphertext only.",
+  "long_description": "Local zero-knowledge MCP server for Velopact. Reads and encrypts PDFs or Markdown drafts on your machine, uploads only ciphertext to Velopact, stores room keys locally in ~/.velopact/rooms.json (0600), and returns signing links for you to review and share. Never signs on your behalf and never emails links automatically.",
+  "author": {
+    "name": "Ali Adil",
+    "email": "ali@velopact.com",
+    "url": "https://velopact.com"
+  },
+  "homepage": "https://velopact.com/agents/local",
+  "documentation": "https://velopact.com/agents/local",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AliAdil55/velopact-mcp"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.mjs"],
+      "env": {
+        "VELOPACT_API_KEY": "${user_config.api_key}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "velopact_local_create_room",
+      "description": "Encrypt a local PDF or Markdown draft on this machine and create a Velopact signing room."
+    },
+    {
+      "name": "velopact_local_status",
+      "description": "Check live signing status for a room stored in ~/.velopact/rooms.json."
+    },
+    {
+      "name": "velopact_local_download_signed",
+      "description": "Download, decrypt, and verify a signed PDF to an explicit output path."
+    },
+    {
+      "name": "velopact_local_archive",
+      "description": "Download a verified signed PDF and its JSON manifest with event chain."
+    },
+    {
+      "name": "velopact_local_verify_file",
+      "description": "Compute a local PDF SHA-256 hash and check the Velopact ledger without uploading the file."
+    }
+  ],
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "Velopact API Key (optional)",
+      "description": "Optional vp_live_ account key for higher paid quotas and webhooks. Leave blank to use the free tier.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

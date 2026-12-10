@@ -1,0 +1,33 @@
+{
+  "name": "velopact-mcp",
+  "version": "2.0.0",
+  "description": "Local zero-knowledge MCP server for Velopact (encrypts PDFs with AES-256-GCM on your machine before upload), plus --remote bridge to https://velopact.com/mcp.",
+  "homepage": "https://velopact.com/agents/local",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AliAdil55/velopact-mcp.git"
+  },
+  "author": "Ali Adil <ali@velopact.com>",
+  "license": "MIT",
+  "type": "module",
+  "mcpName": "com.velopact/velopact-mcp",
+  "bin": {
+    "velopact-mcp": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "sdk-bundle.mjs",
+    "markdown-pdf.mjs",
+    "manifest.json",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "gemini-extension.json"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -48,13 +48,12 @@ Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts 
 - **Desktop one-click bundle (MCPB v0.3):** `manifest.json` is included in this package (`npx @anthropic-ai/mcpb pack . velopact-mcp.mcpb`).
 - **Stdio JSON-RPC harness (Node 20+):** `node index.mjs` *(Tested)*
 
-## Remote Bridge Mode (`--remote`)
+## Remote & Verifiable Code Mode (`--remote` / `--code-mode`)
 
-Need the remote Streamable HTTP server (`https://velopact.com/mcp`, 11 core tools) over stdio instead? Run:
-
-```bash
-npx -y velopact-mcp --remote
-```
+- **Verifiable Code Mode (3 meta-tools, ~950 tokens for all 67 tools & 11 RaaS packs + Ed25519 receipts):**
+  - Streamable HTTP: `https://velopact.com/mcp/code` (also supports Dual-Host ChatGPT/Claude SEP-1865 MCP Apps UI)
+  - Stdio bridge: `npx -y velopact-mcp --code-mode`
+- **Core Remote MCP (`https://velopact.com/mcp`, 11 core tools):** `npx -y velopact-mcp --remote`
 
 ## Docker (Reproducible Non-Root Image)
 

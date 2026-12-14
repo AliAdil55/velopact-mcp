@@ -8,6 +8,10 @@
  *
  * Remote mode (`velopact-mcp --remote` or VELOPACT_MCP_MODE=remote):
  * Preserves the v1 stdio-to-Streamable-HTTP bridge to https://velopact.com/mcp.
+ *
+ * Code Mode (`velopact-mcp --code-mode` or VELOPACT_MCP_MODE=code):
+ * Connects over stdio to https://velopact.com/mcp/code (3 meta-tools, ~950 tokens
+ * covering all 67 tools & 11 Ed25519 RaaS packs with Verifiable Execution Receipts).
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
@@ -28,8 +32,12 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024
 const NEXT_STEP_AGENT_LOCAL =
   'Show the links to the user and ask them to share each link with its signer. Do not send the links yourself.'
 
+const IS_CODE_MODE =
+  process.argv.includes('--code-mode') || String(process.env.VELOPACT_MCP_MODE || '').toLowerCase() === 'code'
 const IS_REMOTE_MODE =
-  process.argv.includes('--remote') || String(process.env.VELOPACT_MCP_MODE || '').toLowerCase() === 'remote'
+  IS_CODE_MODE ||
+  process.argv.includes('--remote') ||
+  String(process.env.VELOPACT_MCP_MODE || '').toLowerCase() === 'remote'
 
 // W145 Step 10: Optional anonymous error-code telemetry is strictly OFF by default.
 // When VELOPACT_TELEMETRY=1 is explicitly set, only { tool, errorCode, version } is emitted—never paths or arguments.
@@ -405,7 +413,8 @@ function writeRpc(payload) {
 }
 
 async function runRemoteBridge() {
-  const endpoint = process.env.VELOPACT_MCP_URL || 'https://velopact.com/mcp'
+  const endpoint =
+    process.env.VELOPACT_MCP_URL || (IS_CODE_MODE ? 'https://velopact.com/mcp/code' : 'https://velopact.com/mcp')
   let sessionId = ''
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity })
 

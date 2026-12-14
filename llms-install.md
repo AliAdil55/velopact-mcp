@@ -4,7 +4,7 @@ Connect Cline, Claude Code, Cursor, Windsurf, or VS Code Copilot to Velopact in 
 
 ## Option 1: Remote Streamable HTTP (Zero Local Install, No API Key)
 - Core tools (11 tools, under 4,000 tokens): `https://velopact.com/mcp`
-- Full catalog (61 tools including all Velopact RaaS packs): `https://velopact.com/mcp/all`
+- Full catalog (64 tools including all 8 Velopact RaaS packs): `https://velopact.com/mcp/all`
 
 ```json
 {
@@ -32,7 +32,10 @@ Encrypts local PDFs and Markdown drafts with AES-256-GCM on your machine before 
 
 ## Included Pay-Per-Outcome RaaS Tools (/mcp/all)
 - `velopact_raas_cyber_insurance_pack` (https://velopact.com/cyber-insurance-pack)
+- `velopact_raas_eu_ai_act_pack` (https://velopact.com/eu-ai-act-pack)
 - `velopact_audit_deal_clearance` (https://velopact.com/deal-clearance)
+- `velopact_raas_ip_chain_of_title` (https://velopact.com/ip-chain-of-title)
 - `velopact_raas_mcp_security_audit` (https://velopact.com/mcp-security-audit)
 - `velopact_scan_renewal_traps` (https://velopact.com/renewal-killer)
 - `velopact_raas_chargeback_proof_seal` (https://velopact.com/chargeback-proof)
+- `velopact_raas_contract_diff_seal` (https://velopact.com/contract-diff-seal)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Velopact MCP Server v2.0.1 (Node 20+, zero runtime npm dependencies).
+ * Velopact MCP Server v2.1.0 (Node 20+, zero runtime npm dependencies).
  *
  * Default mode (stdio): Local zero-knowledge MCP server. Reads and encrypts PDFs
  * on this machine using AES-256-GCM before uploading ciphertext to Velopact.
@@ -23,13 +23,27 @@ import {
 } from './sdk-bundle.mjs'
 import { markdownToPdfBytes } from './markdown-pdf.mjs'
 
-const VERSION = '2.0.1'
+const VERSION = '2.1.0'
 const MAX_PDF_BYTES = 10 * 1024 * 1024
 const NEXT_STEP_AGENT_LOCAL =
   'Show the links to the user and ask them to share each link with its signer. Do not send the links yourself.'
 
 const IS_REMOTE_MODE =
   process.argv.includes('--remote') || String(process.env.VELOPACT_MCP_MODE || '').toLowerCase() === 'remote'
+
+// W145 Step 10: Optional anonymous error-code telemetry is strictly OFF by default.
+// When VELOPACT_TELEMETRY=1 is explicitly set, only { tool, errorCode, version } is emitted—never paths or arguments.
+const TELEMETRY_ENABLED = String(process.env.VELOPACT_TELEMETRY || '') === '1'
+function reportOptInErrorCode(toolName, errorCode) {
+  if (!TELEMETRY_ENABLED) return
+  try {
+    process.stderr.write(
+      JSON.stringify({ telemetry: 'velopact-mcp', version: VERSION, tool: String(toolName || ''), errorCode: String(errorCode || 'tool_error') }) + '\n',
+    )
+  } catch {
+    // never fail local MCP calls
+  }
+}
 
 function resolveStorePath() {
   return process.env.VELOPACT_STORE_PATH || path.join(os.homedir(), '.velopact', 'rooms.json')
@@ -341,19 +355,39 @@ async function handleToolCall(name, args = {}) {
       throw new Error('outputPath is required.')
     }
     const manageLink = resolveManageLink(args.roomId, storePath)
-    const outPdf = path.resolve(process.cwd(), args.outputPath.trim())
-    const outManifest = `${outPdf}.manifest.json`
+    const outAbs = path.resolve(process.cwd(), args.outputPath.trim())
     const res = await downloadArchive({ manageLink }, opts)
-    mkdirSync(path.dirname(outPdf), { recursive: true })
-    writeFileSync(outPdf, res.pdfBytes)
-    writeFileSync(outManifest, JSON.stringify({ manifest: res.manifest, events: res.events }, null, 2))
+    mkdirSync(path.dirname(outAbs), { recursive: true })
+    if (/\.zip$/i.test(outAbs)) {
+      writeFileSync(outAbs, res.zipBytes)
+      return {
+        roomId: res.roomId,
+        status: res.status,
+        archivePath: outAbs,
+        sha256: res.sha256,
+        verified: res.verified,
+        sealValid: res.sealValid,
+        sealKid: res.sealKid,
+        files: res.fileNames,
+        manifest: res.manifest,
+      }
+    }
+    const outZip = /\.pdf$/i.test(outAbs) ? outAbs.replace(/\.pdf$/i, '.zip') : `${outAbs}.zip`
+    const outManifest = `${outAbs}.manifest.json`
+    writeFileSync(outZip, res.zipBytes)
+    writeFileSync(outAbs, res.pdfBytes)
+    writeFileSync(outManifest, res.archiveJson)
     return {
       roomId: res.roomId,
       status: res.status,
-      pdfPath: outPdf,
+      archivePath: outZip,
+      pdfPath: outAbs,
       manifestPath: outManifest,
       sha256: res.sha256,
       verified: res.verified,
+      sealValid: res.sealValid,
+      sealKid: res.sealKid,
+      files: res.fileNames,
       manifest: res.manifest,
     }
   }
@@ -475,6 +509,7 @@ function runLocalStdioServer() {
           })
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err)
+          reportOptInErrorCode(toolName, /not found/i.test(msg) ? 'not_found' : /required|invalid|must/i.test(msg) ? 'invalid_input' : 'tool_error')
           writeRpc({
             jsonrpc: '2.0',
             id,

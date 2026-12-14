@@ -340,6 +340,781 @@ async function generateSealKeyPair() {
   return { publicJwk: { kty: publicJwk.kty, crv: publicJwk.crv, x: publicJwk.x }, privatePkcs8B64: b64 };
 }
 
+// packages/sign/src/archive-bundle.ts
+var te3 = new TextEncoder();
+var CRC_TABLE = (() => {
+  const tbl = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) !== 0 ? 3988292384 ^ c >>> 1 : c >>> 1;
+    }
+    tbl[i] = c >>> 0;
+  }
+  return tbl;
+})();
+function crc32(bytes) {
+  let c = 4294967295;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ c >>> 8;
+  }
+  return (c ^ 4294967295) >>> 0;
+}
+async function sha256HexBytes(bytes) {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", copy.buffer));
+  return Array.from(digest).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function buildStandardZip(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  for (const entry of entries) {
+    const nameBytes = te3.encode(entry.name);
+    const data = entry.data;
+    const crc = crc32(data);
+    const size = data.byteLength;
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 67324752, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 2048, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 21537, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, data);
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 33639248, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 2048, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 21537, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+    offset += lh.byteLength + size;
+  }
+  let cdSize = 0;
+  for (const part of centralParts) cdSize += part.byteLength;
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 101010256, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  const total = offset + cdSize + eocd.byteLength;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const part of localParts) {
+    out.set(part, pos);
+    pos += part.byteLength;
+  }
+  for (const part of centralParts) {
+    out.set(part, pos);
+    pos += part.byteLength;
+  }
+  out.set(eocd, pos);
+  return out;
+}
+function sanitizeArchiveFilename(title, dateIso) {
+  const cleanTitle = (title || "document").replace(/[^a-zA-Z0-9 ._-]+/g, "-").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^[-._]+|[-._]+$/g, "").slice(0, 64) || "document";
+  const day = (dateIso || (/* @__PURE__ */ new Date()).toISOString()).slice(0, 10);
+  return `velopact-archive-${cleanTitle}-${day}.zip`;
+}
+function buildArchiveReadme(opts) {
+  const sealLine = opts.sealed ? `Seal key id: ${opts.sealKid} (snapshot stored in seal-keys.json).` : "Seal status: pending (no Ed25519 completion seal was present at download time).";
+  return [
+    "VELOPACT OFFLINE SIGNING ARCHIVE (format v2)",
+    `Document: ${opts.title.replace(/[\r\n]+/g, " ").slice(0, 120)} (room ${opts.roomId})`,
+    `Signed PDF SHA-256: ${opts.docSha256}`,
+    sealLine,
+    `verify.html SHA-256: ${opts.verifyHtmlSha256}`,
+    "Files: signed.pdf, archive.json, seal-keys.json, verify.html, README.txt.",
+    "How to verify offline: double-click verify.html in any modern browser with no internet.",
+    "Drop this entire .zip file into verify.html (or load signed.pdf, archive.json, and seal-keys.json).",
+    'Manual hash check: run "shasum -a 256 signed.pdf" and match docSha256 in archive.json.',
+    "Cross-check the key fingerprint against velopact.com/.well-known/velopact-seal.json or github.com/AliAdil55/velopact-sign-crypto.",
+    "This archive contains no room keys, no access tokens, and no #k= decryption links.",
+    "Keep this archive on your own storage; Velopact deletes hosted room ciphertext after retention."
+  ].join("\n") + "\n";
+}
+async function buildOfflineArchiveBundle(input) {
+  const builtAt = input.builtAt || (/* @__PURE__ */ new Date()).toISOString();
+  const verifyHtmlBytes = te3.encode(input.verifyHtml);
+  const sealKeysText = input.sealKeysJson.trim() || '{"keys":[]}';
+  const sealKeysBytes = te3.encode(sealKeysText.endsWith("\n") ? sealKeysText : `${sealKeysText}
+`);
+  const verifyHtmlSha256 = await sha256HexBytes(verifyHtmlBytes);
+  const sealKeysSha256 = await sha256HexBytes(sealKeysBytes);
+  const readmeText = buildArchiveReadme({
+    roomId: input.roomId,
+    title: input.title,
+    docSha256: input.docSha256,
+    sealKid: input.seal?.kid ?? null,
+    verifyHtmlSha256,
+    sealed: Boolean(input.seal && input.seal.signature && input.seal.kid)
+  });
+  const readmeBytes = te3.encode(readmeText);
+  const readmeSha256 = await sha256HexBytes(readmeBytes);
+  const extraEntries = [];
+  const fileDigests = [
+    { name: "signed.pdf", size: input.pdfBytes.byteLength, sha256: input.docSha256 },
+    { name: "seal-keys.json", size: sealKeysBytes.byteLength, sha256: sealKeysSha256 },
+    { name: "verify.html", size: verifyHtmlBytes.byteLength, sha256: verifyHtmlSha256 },
+    { name: "README.txt", size: readmeBytes.byteLength, sha256: readmeSha256 }
+  ];
+  for (const extra of input.extraFiles || []) {
+    if (extra.name.includes("..") || extra.name.startsWith("/")) continue;
+    extraEntries.push(extra);
+    fileDigests.push({
+      name: extra.name,
+      size: extra.data.byteLength,
+      sha256: await sha256HexBytes(extra.data)
+    });
+  }
+  const manifest = {
+    v: 2,
+    format: "velopact-archive-v2",
+    roomId: input.roomId,
+    title: input.title || "Document",
+    status: input.status,
+    finalSha256: input.docSha256,
+    completedAt: input.completedAt,
+    signerCount: input.signerCount,
+    chainHead: input.chainHead,
+    chainValid: input.chainValid,
+    sealValid: input.sealValid,
+    sealKid: input.seal?.kid ?? null,
+    sealStatus: input.seal ? "sealed" : "pending",
+    eventsCount: input.events.length,
+    builtAt,
+    verifyHtmlSha256,
+    files: fileDigests,
+    ...input.manifestExtra || {}
+  };
+  const archiveObj = {
+    v: 2,
+    manifest,
+    docSha256: input.docSha256,
+    events: input.events,
+    seal: input.seal
+  };
+  const archiveJson = `${JSON.stringify(archiveObj, null, 2)}
+`;
+  const archiveBytes = te3.encode(archiveJson);
+  const entries = [
+    { name: "signed.pdf", data: input.pdfBytes },
+    { name: "archive.json", data: archiveBytes },
+    { name: "seal-keys.json", data: sealKeysBytes },
+    { name: "verify.html", data: verifyHtmlBytes },
+    { name: "README.txt", data: readmeBytes },
+    ...extraEntries
+  ];
+  const zipBytes = buildStandardZip(entries);
+  const archiveFileName = sanitizeArchiveFilename(input.title, builtAt);
+  return {
+    archiveObj,
+    archiveJson,
+    sealKeysJson: sealKeysText,
+    readmeText,
+    verifyHtmlSha256,
+    zipBytes,
+    archiveFileName,
+    fileNames: entries.map((e) => e.name)
+  };
+}
+
+// packages/sign/src/verify-html-embedded.ts
+var VERIFY_HTML_SOURCE = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Velopact Offline Verifier</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;background:#fafaf9;color:#0a0a0b;line-height:1.55}
+    .card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:20px;margin-top:16px}
+    .drop{border:2px dashed #d4d4d4;border-radius:12px;padding:16px;background:#fafaf9;text-align:center;transition:border-color .15s,background .15s}
+    .drop.over{border-color:#059669;background:#ecfdf5}
+    .drop p{margin:4px 0;font-size:13.5px;color:#525252}
+    .sep{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#71717a;font-weight:600}
+    label{display:block;font-weight:600;margin-top:12px}
+    input[type="file"],textarea{width:100%;margin-top:6px;font-family:ui-monospace,monospace;font-size:13px;box-sizing:border-box}
+    button{margin-top:16px;background:#0a0a0b;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer}
+    pre{background:#f5f5f4;padding:12px;border-radius:10px;overflow-x:auto;font-size:12.5px}
+    .verdict{padding:12px 14px;border-radius:10px;font-weight:700;margin:0 0 12px 0}
+    .ok{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+    .warn{background:#f5f5f4;color:#404040;border:1px solid #d4d4d4}
+    .err{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+    .checks{list-style:none;padding:0;margin:12px 0;font-family:ui-monospace,monospace;font-size:13px}
+    .checks li{padding:4px 0}
+    .pass{color:#059669;font-weight:700}
+    .fail{color:#dc2626;font-weight:700}
+    .info{color:#525252;font-weight:700}
+    .note{font-size:13px;color:#525252;margin-top:8px}
+    .zip-status{font-size:13px;color:#065f46;font-weight:600;margin-top:8px}
+  </style>
+</head>
+<body>
+  <h1>Velopact Offline Seal &amp; Chain Verifier</h1>
+  <p>Runs 100% locally in your browser with zero network requests. Drop a complete Velopact archive ZIP \u2014 or load a signed PDF, <code>archive.json</code>, and <code>seal-keys.json</code> separately \u2014 to verify SHA-256 hash, audit event chain, seal record binding, and Ed25519 completion seal without contacting velopact.com.</p>
+  <div class="card" id="card">
+    <div class="drop" id="dropzone">
+      <label for="zip" style="margin-top:0">Drop archive .zip here (or choose a ZIP file)</label>
+      <p>Reads <code>signed.pdf</code>, <code>archive.json</code>, and <code>seal-keys.json</code> locally using your browser.</p>
+      <input id="zip" type="file" accept=".zip,application/zip" />
+      <div id="zipStatus" class="zip-status"></div>
+    </div>
+    <p class="sep">Or load files separately</p>
+    <label for="pdf">1. Signed PDF file</label>
+    <input id="pdf" type="file" accept="application/pdf,.pdf" />
+    <label for="archive">2. Room archive.json (contains events and seal)</label>
+    <input id="archive" type="file" accept="application/json,.json" />
+    <label for="keys">3. Public seal keys JSON (required: contents of /.well-known/velopact-seal.json)</label>
+    <textarea id="keys" rows="6" placeholder='{"keys":[{"kid":"2026-12-a","alg":"Ed25519","use":"sig","createdAt":"2026-12-10T09:24:47.006Z","publicJwk":{"kty":"OKP","crv":"Ed25519","x":"..."}}],"current":"2026-12-a"}'></textarea>
+    <label for="logProof">4. Public log proof log-proof.json (optional; auto-loaded from ZIP when present)</label>
+    <input id="logProof" type="file" accept="application/json,.json" />
+    <button id="run" type="button">Verify offline</button>
+    <div id="out" style="margin-top:16px"></div>
+  </div>
+  <script>
+    const te = new TextEncoder();
+    const td = new TextDecoder();
+    const GENESIS = '0'.repeat(64);
+    const hex = (u8) => Array.from(u8).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const unb64u = (s) => {
+      const p = s.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(p + '='.repeat((4 - (p.length % 4)) % 4));
+      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    };
+    async function sha256Bytes(buf) {
+      return new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+    }
+    async function sha256Hex(buf) {
+      return hex(await sha256Bytes(buf));
+    }
+
+    // Minimal zero-dependency PKZIP reader supporting Store (0) and Deflate (8 via DecompressionStream).
+    async function inflateRaw(bytes) {
+      if (typeof DecompressionStream !== 'function') {
+        throw new Error('This browser cannot decompress Deflate ZIP entries (DecompressionStream missing). Unzip the archive first and load the 3 files separately.');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const reader = ds.readable.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        total += value.byteLength;
+      }
+      const out = new Uint8Array(total);
+      let off = 0;
+      for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+      return out;
+    }
+
+    async function unzipEntries(buf) {
+      const u8 = new Uint8Array(buf);
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      let eocd = -1;
+      for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error('Not a valid ZIP archive (end of central directory missing).');
+      const cdCount = dv.getUint16(eocd + 10, true);
+      let pos = dv.getUint32(eocd + 16, true);
+      const map = new Map();
+      for (let idx = 0; idx < cdCount; idx++) {
+        if (dv.getUint32(pos, true) !== 0x02014b50) throw new Error('Corrupt ZIP central directory.');
+        const method = dv.getUint16(pos + 10, true);
+        const compSize = dv.getUint32(pos + 20, true);
+        const nameLen = dv.getUint16(pos + 28, true);
+        const extraLen = dv.getUint16(pos + 30, true);
+        const commentLen = dv.getUint16(pos + 32, true);
+        const localOff = dv.getUint32(pos + 42, true);
+        const name = td.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+        pos += 46 + nameLen + extraLen + commentLen;
+        if (name.endsWith('/')) continue;
+        if (dv.getUint32(localOff, true) !== 0x04034b50) throw new Error('Corrupt ZIP local header for ' + name);
+        const lNameLen = dv.getUint16(localOff + 26, true);
+        const lExtraLen = dv.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        const raw = u8.subarray(dataStart, dataStart + compSize);
+        let content;
+        if (method === 0) content = new Uint8Array(raw);
+        else if (method === 8) content = await inflateRaw(raw);
+        else throw new Error('Unsupported ZIP compression method ' + method + ' for ' + name);
+        map.set(name, content);
+      }
+      return map;
+    }
+
+    // Exact sealMessage() from sign-chain.ts (do not alter format).
+    const sealMessage = (r) =>
+      [
+        'velopact-seal-v1',
+        'room:' + r.roomId,
+        'doc:' + r.finalSha256,
+        'at:' + new Date(r.completedAt).toISOString(),
+        'signers:' + r.signerCount,
+        'chain:' + r.chainHead,
+      ].join('\\n');
+
+    // RFC 6962 public transparency log primitives matching sign-extras.ts and shared/seal-log.ts.
+    const hexToBytes = (h) => {
+      const c = String(h || '').trim().toLowerCase();
+      if (c.length % 2 !== 0 || !/^[0-9a-f]*$/.test(c)) throw new Error('Invalid hex in log proof');
+      const out = new Uint8Array(c.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(c.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    };
+    const catBytes = (...parts) => {
+      const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+      let at = 0;
+      for (const p of parts) { out.set(p, at); at += p.length; }
+      return out;
+    };
+    const logLeafBytes = (sealMsg, sealSig) => te.encode('velopact-log-v1\\n' + sealMsg + '\\nseal:' + sealSig);
+    const logDayMessage = (d) =>
+      ['velopact-log-day-v1', 'day:' + d.day, 'count:' + d.count, 'root:' + d.root, 'prev:' + d.prevRoot].join('\\n');
+    async function verifyMerkleInclusion(leaf, index, size, proofHexList, rootHex) {
+      if (!Number.isInteger(index) || !Number.isInteger(size) || index < 0 || index >= size) return false;
+      let fn = index;
+      let sn = size - 1;
+      let r = await sha256Bytes(catBytes(Uint8Array.of(0), leaf));
+      for (const pHex of proofHexList) {
+        if (sn === 0) return false;
+        const p = hexToBytes(pHex);
+        if (fn % 2 === 1 || fn === sn) {
+          r = await sha256Bytes(catBytes(Uint8Array.of(1), p, r));
+          if (fn % 2 === 0) {
+            while (fn % 2 === 0 && fn !== 0) {
+              fn = Math.floor(fn / 2);
+              sn = Math.floor(sn / 2);
+            }
+          }
+        } else {
+          r = await sha256Bytes(catBytes(Uint8Array.of(1), r, p));
+        }
+        fn = Math.floor(fn / 2);
+        sn = Math.floor(sn / 2);
+      }
+      return sn === 0 && hex(r) === String(rootHex || '').toLowerCase();
+    }
+
+    // RFC 7638 JWK thumbprint formatted with the same 60-bit 12-char alphabet as keyCheck() in sign-extras.ts.
+    async function keyCheck(publicJwk) {
+      if (!publicJwk || typeof publicJwk !== 'object') return null;
+      let canon = '';
+      if (publicJwk.kty === 'OKP' && publicJwk.crv === 'Ed25519' && typeof publicJwk.x === 'string') {
+        canon = '{"crv":"Ed25519","kty":"OKP","x":"' + publicJwk.x + '"}';
+      } else if (publicJwk.kty === 'EC' && publicJwk.crv === 'P-256' && typeof publicJwk.x === 'string' && typeof publicJwk.y === 'string') {
+        canon = '{"crv":"P-256","kty":"EC","x":"' + publicJwk.x + '","y":"' + publicJwk.y + '"}';
+      } else {
+        return null;
+      }
+      const h = await sha256Bytes(te.encode(canon));
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let bits = 0n;
+      for (let i = 0; i < 8; i++) bits = (bits << 8n) | BigInt(h[i]);
+      let out = '';
+      for (let i = 0; i < 12; i++) out += alphabet[Number((bits >> BigInt(59 - 5 * i)) & 31n)];
+      return out.slice(0, 4) + '-' + out.slice(4, 8) + '-' + out.slice(8);
+    }
+
+    function resolveSealKeyJwk(keyDoc, sealKid) {
+      if (!keyDoc || typeof keyDoc !== 'object') return null;
+      if (Array.isArray(keyDoc.keys)) {
+        const entry = keyDoc.keys.find((k) => k && k.kid === sealKid);
+        if (!entry) return null;
+        const jwk = entry.publicJwk ?? entry.jwk;
+        return jwk && typeof jwk === 'object' ? jwk : null;
+      }
+      if (keyDoc.kid === sealKid) {
+        const jwk = keyDoc.publicJwk ?? keyDoc.jwk;
+        return jwk && typeof jwk === 'object' ? jwk : null;
+      }
+      return null;
+    }
+
+    function renderResult(out, opts) {
+      out.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'verdict ' + opts.tone;
+      p.textContent = opts.verdict;
+      out.appendChild(p);
+
+      if (opts.checks && opts.checks.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'checks';
+        for (const c of opts.checks) {
+          const li = document.createElement('li');
+          const badge = document.createElement('span');
+          if (c.neutral) {
+            badge.className = 'info';
+            badge.textContent = 'INFO';
+          } else {
+            badge.className = c.ok ? 'pass' : 'fail';
+            badge.textContent = c.ok ? 'PASS' : 'FAIL';
+          }
+          li.appendChild(badge);
+          li.appendChild(document.createTextNode('  ' + c.label + (c.detail ? ' (' + c.detail + ')' : '')));
+          ul.appendChild(li);
+        }
+        out.appendChild(ul);
+      }
+
+      if (opts.keysFromArchive) {
+        const warn = document.createElement('p');
+        warn.className = 'note';
+        warn.textContent = 'These keys came with the archive. Compare the fingerprint with velopact.com or the public log.';
+        out.appendChild(warn);
+      }
+
+      if (opts.kid || opts.fingerprint) {
+        const meta = document.createElement('p');
+        meta.className = 'note';
+        meta.textContent =
+          'Seal key kid: ' +
+          (opts.kid || 'none') +
+          (opts.fingerprint ? ' \xB7 Key fingerprint (keyCheck): ' + opts.fingerprint : '') +
+          '. Cross-check this fingerprint against a second independent source (for example github.com/AliAdil55/velopact-sign-crypto).';
+        out.appendChild(meta);
+      }
+
+      if (opts.details) {
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify(opts.details, null, 2);
+        out.appendChild(pre);
+      }
+    }
+
+    let zipState = null; // { pdfBytes, archiveText, keysFromArchive, fileName }
+
+    async function loadZipFile(file) {
+      const statusEl = document.getElementById('zipStatus');
+      const out = document.getElementById('out');
+      statusEl.textContent = '';
+      try {
+        const entries = await unzipEntries(await file.arrayBuffer());
+        const findEntry = (names, ext) => {
+          for (const n of names) {
+            if (entries.has(n)) return entries.get(n);
+            for (const [k, v] of entries.entries()) {
+              const base = k.split('/').pop();
+              if (base === n) return v;
+            }
+          }
+          if (ext) {
+            for (const [k, v] of entries.entries()) {
+              if (k.toLowerCase().endsWith(ext)) return v;
+            }
+          }
+          return null;
+        };
+        const pdfBytes = findEntry(['signed.pdf'], '.pdf');
+        const archBytes = findEntry(['archive.json', 'record.json'], null);
+        const keysBytes = findEntry(['seal-keys.json', 'seal-key.json', 'velopact-seal.json'], null);
+        const logProofBytes = findEntry(['log-proof.json'], null);
+        if (!pdfBytes || !archBytes) {
+          zipState = null;
+          renderResult(out, {
+            tone: 'err',
+            verdict: 'NOT VERIFIED. ZIP archive must contain signed.pdf and archive.json.',
+          });
+          return;
+        }
+        let keysFromArchive = false;
+        if (keysBytes) {
+          document.getElementById('keys').value = td.decode(keysBytes);
+          keysFromArchive = true;
+        }
+        zipState = {
+          pdfBytes,
+          archiveText: td.decode(archBytes),
+          logProofText: logProofBytes ? td.decode(logProofBytes) : null,
+          keysFromArchive,
+          fileName: file.name,
+        };
+        statusEl.textContent = 'Loaded ' + file.name + ' (' + entries.size + ' files).';
+        await verifyLoaded();
+      } catch (e) {
+        zipState = null;
+        renderResult(out, {
+          tone: 'err',
+          verdict: 'VERIFICATION FAILED: ' + String(e && e.message ? e.message : e),
+        });
+      }
+    }
+
+    async function verifyLoaded() {
+      const out = document.getElementById('out');
+      out.textContent = '';
+      try {
+        const pdfFile = document.getElementById('pdf').files[0];
+        const archFile = document.getElementById('archive').files[0];
+        const logProofFile = document.getElementById('logProof') && document.getElementById('logProof').files[0];
+        let pdfBuf = null;
+        let archText = null;
+        let logProofText = null;
+        let keysFromArchive = false;
+
+        if (pdfFile && archFile) {
+          pdfBuf = await pdfFile.arrayBuffer();
+          archText = await archFile.text();
+          logProofText = logProofFile ? await logProofFile.text() : null;
+          keysFromArchive = Boolean(zipState && zipState.keysFromArchive);
+        } else if (zipState) {
+          pdfBuf = zipState.pdfBytes;
+          archText = zipState.archiveText;
+          logProofText = logProofFile ? await logProofFile.text() : (zipState.logProofText || null);
+          keysFromArchive = zipState.keysFromArchive;
+        } else {
+          renderResult(out, { tone: 'err', verdict: 'NOT VERIFIED. Drop an archive .zip or select both the signed PDF and archive.json.' });
+          return;
+        }
+
+        const pdfHash = await sha256Hex(pdfBuf);
+        const arch = JSON.parse(archText);
+        const expectedDocSha = (arch.docSha256 || arch.manifest?.finalSha256 || arch.record?.finalSha256 || '').toLowerCase();
+        const hashMatch = Boolean(expectedDocSha) && pdfHash === expectedDocSha;
+
+        const events = Array.isArray(arch.events) ? arch.events : [];
+        let prev = GENESIS;
+        let chainOk = events.length > 0;
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          const expected = await sha256Hex(
+            te.encode(prev + '\\n' + ev.seq + '\\n' + ev.type + '\\n' + ev.actor + '\\n' + ev.at + '\\n' + ev.data),
+          );
+          if (ev.seq !== i + 1 || ev.prevHash !== prev || ev.hash !== expected) {
+            chainOk = false;
+            break;
+          }
+          prev = ev.hash;
+        }
+        const chainHead = chainOk ? prev : '';
+
+        const rawKeys = document.getElementById('keys').value.trim();
+        const sealObj = arch.seal && typeof arch.seal === 'object' ? arch.seal : null;
+        const sealSig = sealObj?.signature || (typeof arch.seal === 'string' ? arch.seal : null);
+        const sealKid = sealObj?.kid || arch.sealKid || arch.manifest?.sealKid || null;
+        const sealRecord = sealObj?.record || arch.record || null;
+
+        if (!sealSig || !sealKid || !sealRecord) {
+          renderResult(out, {
+            tone: 'warn',
+            verdict: 'NOT VERIFIED. This archive was made by an older tool and has no seal. Download it again from the room.',
+            checks: [
+              { label: 'PDF SHA-256 hash matches archive', ok: hashMatch },
+              { label: 'Audit event chain intact', ok: chainOk, detail: events.length + ' events' },
+              { label: 'Seal record bound to PDF hash and chain head', ok: false, detail: 'seal missing' },
+              { label: 'Ed25519 completion seal signature', ok: false, detail: 'seal missing' },
+            ],
+            kid: sealKid,
+            keysFromArchive,
+            details: { pdfSha256: pdfHash, hashMatch, chainOk, eventsCount: events.length, sealKid, reason: 'Archive has no completion seal.' },
+          });
+          return;
+        }
+
+        if (!rawKeys) {
+          renderResult(out, {
+            tone: 'warn',
+            verdict: 'NOT VERIFIED. Seal or seal key missing.',
+            checks: [
+              { label: 'PDF SHA-256 hash matches archive', ok: hashMatch },
+              { label: 'Audit event chain intact', ok: chainOk, detail: events.length + ' events' },
+              { label: 'Seal record bound to PDF hash and chain head', ok: false, detail: 'seal key missing' },
+              { label: 'Ed25519 completion seal signature', ok: false, detail: 'seal key missing' },
+            ],
+            kid: sealKid,
+            keysFromArchive,
+            details: { pdfSha256: pdfHash, hashMatch, chainOk, eventsCount: events.length, sealKid, reason: 'Seal key JSON is required.' },
+          });
+          return;
+        }
+
+        const keyDoc = JSON.parse(rawKeys);
+        const jwk = resolveSealKeyJwk(keyDoc, sealKid);
+        if (!jwk) {
+          renderResult(out, {
+            tone: 'warn',
+            verdict: 'NOT VERIFIED. Seal or seal key missing.',
+            checks: [
+              { label: 'PDF SHA-256 hash matches archive', ok: hashMatch },
+              { label: 'Audit event chain intact', ok: chainOk, detail: events.length + ' events' },
+              { label: 'Seal record bound to PDF hash and chain head', ok: false, detail: 'key not found' },
+              { label: 'Ed25519 completion seal signature', ok: false, detail: 'kid "' + sealKid + '" not found in key JSON' },
+            ],
+            kid: sealKid,
+            keysFromArchive,
+            details: { pdfSha256: pdfHash, hashMatch, chainOk, sealKid, reason: 'Seal key kid not found in provided key JSON.' },
+          });
+          return;
+        }
+
+        const fingerprint = await keyCheck(jwk);
+        const recordHashOk = typeof sealRecord.finalSha256 === 'string' && sealRecord.finalSha256.toLowerCase() === pdfHash;
+        const recordChainOk = Boolean(chainHead) && typeof sealRecord.chainHead === 'string' && sealRecord.chainHead === chainHead;
+        const recordBound = recordHashOk && recordChainOk;
+
+        let ed25519Supported = true;
+        let sigOk = false;
+        try {
+          const pub = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['verify']);
+          const msg = sealMessage(sealRecord);
+          sigOk = await crypto.subtle.verify({ name: 'Ed25519' }, pub, unb64u(sealSig), te.encode(msg));
+        } catch (err) {
+          if (err && (err.name === 'NotSupportedError' || /not supported|unrecognized algorithm/i.test(String(err.message || '')))) {
+            ed25519Supported = false;
+          } else {
+            sigOk = false;
+          }
+        }
+
+        if (!ed25519Supported) {
+          renderResult(out, {
+            tone: 'warn',
+            verdict: 'NOT VERIFIED. This browser cannot check Ed25519.',
+            checks: [
+              { label: 'PDF SHA-256 hash matches archive', ok: hashMatch },
+              { label: 'Audit event chain intact', ok: chainOk, detail: events.length + ' events' },
+              { label: 'Seal record bound to PDF hash and chain head', ok: recordBound },
+              { label: 'Ed25519 completion seal signature', ok: false, detail: 'Ed25519 unsupported in this browser' },
+            ],
+            kid: sealKid,
+            fingerprint,
+            keysFromArchive,
+            details: { pdfSha256: pdfHash, hashMatch, chainOk, recordBound, sigOk: false, sealKid, keyFingerprint: fingerprint },
+          });
+          return;
+        }
+
+        let logCheck = { label: 'Log proof not included yet', ok: true, neutral: true };
+        let logProofOk = null;
+        let logProofDay = null;
+        if (logProofText) {
+          try {
+            const lp = JSON.parse(logProofText);
+            const lpCount = Number(lp.count ?? lp.size);
+            const merkleOk = await verifyMerkleInclusion(
+              logLeafBytes(sealMessage(sealRecord), sealSig),
+              Number(lp.index),
+              lpCount,
+              Array.isArray(lp.proof) ? lp.proof : [],
+              lp.root,
+            );
+            let daySigOk = true;
+            if (lp.signature && lp.kid) {
+              const dayJwk = resolveSealKeyJwk(keyDoc, lp.kid);
+              if (!dayJwk) {
+                daySigOk = false;
+              } else {
+                const dayPub = await crypto.subtle.importKey('jwk', dayJwk, { name: 'Ed25519' }, false, ['verify']);
+                const dayMsg = logDayMessage({ day: lp.day, count: lpCount, root: lp.root, prevRoot: lp.prevRoot });
+                daySigOk = await crypto.subtle.verify({ name: 'Ed25519' }, dayPub, unb64u(lp.signature), te.encode(dayMsg));
+              }
+            }
+            logProofOk = merkleOk && daySigOk;
+            logProofDay = lp.day || null;
+            logCheck = logProofOk
+              ? { label: 'Included in public log for ' + lp.day, ok: true }
+              : { label: 'Public log proof invalid', ok: false, detail: merkleOk ? 'day signature mismatch' : 'Merkle path mismatch' };
+          } catch (lpErr) {
+            logProofOk = false;
+            logCheck = { label: 'Public log proof invalid', ok: false, detail: String(lpErr && lpErr.message ? lpErr.message : lpErr) };
+          }
+        }
+
+        const allOk = hashMatch && chainOk && recordBound && sigOk && (logProofOk !== false);
+        renderResult(out, {
+          tone: allOk ? 'ok' : 'err',
+          verdict: allOk ? 'VERIFIED OFFLINE' : 'VERIFICATION FAILED',
+          checks: [
+            { label: 'PDF SHA-256 hash matches archive', ok: hashMatch },
+            { label: 'Audit event chain intact', ok: chainOk, detail: events.length + ' events' },
+            { label: 'Seal record bound to PDF hash and chain head', ok: recordBound },
+            { label: 'Ed25519 completion seal signature', ok: sigOk, detail: 'kid ' + sealKid },
+            logCheck,
+          ],
+          kid: sealKid,
+          fingerprint,
+          keysFromArchive,
+          details: {
+            pdfSha256: pdfHash,
+            hashMatch,
+            chainOk,
+            recordBound,
+            sigOk,
+            logProofOk,
+            logProofDay,
+            eventsCount: events.length,
+            sealKid,
+            keyFingerprint: fingerprint,
+          },
+        });
+      } catch (e) {
+        renderResult(out, {
+          tone: 'err',
+          verdict: 'VERIFICATION FAILED: ' + String(e && e.message ? e.message : e),
+        });
+      }
+    }
+
+    const zipInput = document.getElementById('zip');
+    const dropzone = document.getElementById('dropzone');
+    zipInput.addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (f) void loadZipFile(f);
+    });
+    for (const evName of ['dragenter', 'dragover']) {
+      dropzone.addEventListener(evName, (ev) => { ev.preventDefault(); dropzone.classList.add('over'); });
+    }
+    for (const evName of ['dragleave', 'drop']) {
+      dropzone.addEventListener(evName, (ev) => { ev.preventDefault(); dropzone.classList.remove('over'); });
+    }
+    dropzone.addEventListener('drop', (ev) => {
+      const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) void loadZipFile(f);
+    });
+    document.getElementById('keys').addEventListener('input', () => {
+      if (zipState) zipState.keysFromArchive = false;
+    });
+    document.getElementById('run').addEventListener('click', () => { void verifyLoaded(); });
+  </script>
+</body>
+</html>
+`;
+
 // packages/sign/src/errors.ts
 var VelopactError = class extends Error {
   code;
@@ -355,7 +1130,7 @@ var VelopactError = class extends Error {
 };
 
 // packages/sign/src/client.ts
-var SDK_VERSION = "1.0.1";
+var SDK_VERSION = "1.1.0";
 var DEFAULT_BASE_URL = "https://velopact.com";
 var NEXT_STEP_SHARE_LINKS = "Share each link with its signer yourself. Velopact does not send them.";
 function normalizeBaseUrl(baseUrl) {
@@ -740,24 +1515,79 @@ async function downloadArchive(target, opts = {}) {
   }
   const chainCheck = await verifyChain(evData.events || []);
   const chainValid = chainCheck.ok && (evData.events.length === 0 || chainCheck.head === room.chainHead);
+  let sealKeysRaw = '{"keys":[]}';
+  let sealKeysData = null;
+  try {
+    const kRes = await fetchImpl(`${baseUrl}/.well-known/velopact-seal.json`, {
+      headers: makeHeaders(opts)
+    });
+    if (kRes.ok) {
+      sealKeysRaw = await kRes.text();
+      sealKeysData = JSON.parse(sealKeysRaw);
+    }
+  } catch {
+  }
+  const sealRecord = room.completedAt && room.finalSha256 ? {
+    roomId: room.id,
+    finalSha256: room.finalSha256,
+    completedAt: room.completedAt,
+    signerCount: room.signerCount,
+    chainHead: room.chainHead
+  } : null;
+  const sealObj = sealRecord && room.seal && room.sealKid ? {
+    kid: room.sealKid,
+    signature: room.seal,
+    record: sealRecord
+  } : null;
   let sealValid = null;
-  if (room.completedAt && room.finalSha256) {
-    sealValid = await verifySealAgainstKeys(
-      baseUrl,
-      fetchImpl,
-      opts,
-      {
-        roomId: room.id,
-        finalSha256: room.finalSha256,
-        completedAt: room.completedAt,
-        signerCount: room.signerCount,
-        chainHead: room.chainHead
-      },
-      room.seal,
-      room.sealKid
-    );
+  if (sealObj && sealKeysData) {
+    const jwk = resolveSealKeyJwk(sealKeysData, sealObj.kid);
+    sealValid = jwk ? await verifySeal(jwk, sealObj.record, sealObj.signature) : false;
   }
   const verified = room.status === "completed" ? chainValid && sealValid === true : chainValid && sealValid !== false;
+  const extraFiles = [];
+  let logProofDay = null;
+  if (room.status === "completed" && actualSha) {
+    try {
+      const lpRes = await fetchImpl(`${baseUrl}/api/log/v1/proof/${actualSha}`, {
+        headers: makeHeaders(opts)
+      });
+      if (lpRes.ok) {
+        const lpText = await lpRes.text();
+        const lpParsed = JSON.parse(lpText);
+        if (typeof lpParsed.day === "string" && Array.isArray(lpParsed.proof)) {
+          logProofDay = lpParsed.day;
+          extraFiles.push({
+            name: "log-proof.json",
+            data: new TextEncoder().encode(lpText.endsWith("\n") ? lpText : `${lpText}
+`)
+          });
+        }
+      }
+    } catch {
+    }
+  }
+  const manifestExtra = {};
+  if (meta?.documents) manifestExtra.documents = meta.documents;
+  if (logProofDay) manifestExtra.logProofDay = logProofDay;
+  const bundle = await buildOfflineArchiveBundle({
+    roomId: room.id,
+    title: meta?.title || "Document",
+    status: room.status,
+    pdfBytes,
+    docSha256: actualSha,
+    events: evData.events || [],
+    chainHead: room.chainHead,
+    chainValid,
+    completedAt: room.completedAt,
+    signerCount: room.signerCount,
+    seal: sealObj,
+    sealValid,
+    sealKeysJson: sealKeysRaw,
+    verifyHtml: VERIFY_HTML_SOURCE,
+    manifestExtra: Object.keys(manifestExtra).length > 0 ? manifestExtra : void 0,
+    extraFiles
+  });
   return {
     roomId: room.id,
     status: room.status,
@@ -767,20 +1597,14 @@ async function downloadArchive(target, opts = {}) {
     sealValid,
     sealKid: room.sealKid,
     verified,
-    manifest: {
-      v: 1,
-      roomId: room.id,
-      title: meta?.title || "Document",
-      status: room.status,
-      finalSha256: actualSha,
-      completedAt: room.completedAt,
-      chainHead: room.chainHead,
-      chainValid,
-      sealValid,
-      sealKid: room.sealKid,
-      ...meta?.documents ? { documents: meta.documents } : {},
-      eventsCount: (evData.events || []).length
-    },
+    seal: sealObj,
+    archiveJson: bundle.archiveJson,
+    sealKeysJson: bundle.sealKeysJson,
+    zipBytes: bundle.zipBytes,
+    archiveFileName: bundle.archiveFileName,
+    readmeText: bundle.readmeText,
+    fileNames: bundle.fileNames,
+    manifest: bundle.archiveObj.manifest,
     events: evData.events || []
   };
 }
@@ -891,7 +1715,7 @@ __export(sign_extras_exports, {
   verifyWebhook: () => verifyWebhook,
   wrapSecret: () => wrapSecret
 });
-var te3 = new TextEncoder();
+var te4 = new TextEncoder();
 var subtle3 = globalThis.crypto.subtle;
 var bs3 = (u) => u;
 var rand = (n) => {
@@ -935,14 +1759,14 @@ function newRecoveryCodes(count = 8) {
   return Array.from({ length: count }, one);
 }
 async function passwordKey(password, salt, iterations) {
-  const base = await subtle3.importKey("raw", bs3(te3.encode(password.normalize("NFKC"))), "PBKDF2", false, ["deriveKey"]);
+  const base = await subtle3.importKey("raw", bs3(te4.encode(password.normalize("NFKC"))), "PBKDF2", false, ["deriveKey"]);
   return subtle3.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bs3(salt), iterations }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 async function wrapSecret(secret, password, context, iterations = PBKDF2_ITERATIONS2) {
   const salt = rand(16);
   const iv = rand(12);
   const key = await passwordKey(password, salt, iterations);
-  const ct = new Uint8Array(await subtle3.encrypt({ name: "AES-GCM", iv: bs3(iv), additionalData: bs3(te3.encode(`vp-wrap-v1|${context}`)) }, key, bs3(secret)));
+  const ct = new Uint8Array(await subtle3.encrypt({ name: "AES-GCM", iv: bs3(iv), additionalData: bs3(te4.encode(`vp-wrap-v1|${context}`)) }, key, bs3(secret)));
   return b64u3(cat(salt, iv, ct));
 }
 async function unwrapSecret(wrapped, password, context, iterations = PBKDF2_ITERATIONS2) {
@@ -950,7 +1774,7 @@ async function unwrapSecret(wrapped, password, context, iterations = PBKDF2_ITER
   if (raw.length < 16 + 12 + 16) throw new Error("wrong_password");
   try {
     const key = await passwordKey(password, raw.subarray(0, 16), iterations);
-    return new Uint8Array(await subtle3.decrypt({ name: "AES-GCM", iv: bs3(raw.subarray(16, 28)), additionalData: bs3(te3.encode(`vp-wrap-v1|${context}`)) }, key, bs3(raw.subarray(28))));
+    return new Uint8Array(await subtle3.decrypt({ name: "AES-GCM", iv: bs3(raw.subarray(16, 28)), additionalData: bs3(te4.encode(`vp-wrap-v1|${context}`)) }, key, bs3(raw.subarray(28))));
   } catch {
     throw new Error("wrong_password");
   }
@@ -964,7 +1788,7 @@ async function newBoxKeyPair() {
 async function boxKey(shared, ephRaw, recipientRaw, context) {
   const base = await subtle3.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
   return subtle3.deriveKey(
-    { name: "HKDF", hash: "SHA-256", salt: bs3(cat(ephRaw, recipientRaw)), info: bs3(te3.encode(`vp-box-v1|${context}`)) },
+    { name: "HKDF", hash: "SHA-256", salt: bs3(cat(ephRaw, recipientRaw)), info: bs3(te4.encode(`vp-box-v1|${context}`)) },
     base,
     { name: "AES-GCM", length: 256 },
     false,
@@ -979,7 +1803,7 @@ async function sealBox(recipientPublicJwk, plain, context) {
   const shared = await subtle3.deriveBits({ name: "ECDH", public: recipient }, eph.privateKey, 256);
   const iv = rand(12);
   const key = await boxKey(shared, ephRaw, recipientRaw, context);
-  const ct = new Uint8Array(await subtle3.encrypt({ name: "AES-GCM", iv: bs3(iv), additionalData: bs3(te3.encode(`vp-box-v1|${context}`)) }, key, bs3(plain)));
+  const ct = new Uint8Array(await subtle3.encrypt({ name: "AES-GCM", iv: bs3(iv), additionalData: bs3(te4.encode(`vp-box-v1|${context}`)) }, key, bs3(plain)));
   return cat(ephRaw, iv, ct);
 }
 async function openBox(recipient, sealed, context) {
@@ -993,7 +1817,7 @@ async function openBox(recipient, sealed, context) {
     const shared = await subtle3.deriveBits({ name: "ECDH", public: eph }, priv, 256);
     const key = await boxKey(shared, ephRaw, recipientRaw, context);
     return new Uint8Array(
-      await subtle3.decrypt({ name: "AES-GCM", iv: bs3(sealed.subarray(65, 77)), additionalData: bs3(te3.encode(`vp-box-v1|${context}`)) }, key, bs3(sealed.subarray(77)))
+      await subtle3.decrypt({ name: "AES-GCM", iv: bs3(sealed.subarray(65, 77)), additionalData: bs3(te4.encode(`vp-box-v1|${context}`)) }, key, bs3(sealed.subarray(77)))
     );
   } catch {
     throw new Error("box_open_failed");
@@ -1006,7 +1830,7 @@ var split = (n) => {
   while (k * 2 < n) k *= 2;
   return k;
 };
-var logLeaf = (sealMessage2, seal) => te3.encode(`velopact-log-v1
+var logLeaf = (sealMessage2, seal) => te4.encode(`velopact-log-v1
 ${sealMessage2}
 seal:${seal}`);
 async function merkleRoot(leaves) {
@@ -1046,8 +1870,8 @@ async function verifyMerkleProof(leaf, index, size, proof, root) {
   return sn === 0 && hex3(r) === hex3(root);
 }
 async function signWebhook(secret, timestampSec, body) {
-  const key = await subtle3.importKey("raw", bs3(te3.encode(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await subtle3.sign("HMAC", key, bs3(te3.encode(`${timestampSec}.${body}`))));
+  const key = await subtle3.importKey("raw", bs3(te4.encode(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await subtle3.sign("HMAC", key, bs3(te4.encode(`${timestampSec}.${body}`))));
   return `t=${timestampSec},v1=${hex3(mac)}`;
 }
 async function verifyWebhook(secret, header, body, nowSec, toleranceSec = 300) {
@@ -1061,7 +1885,7 @@ async function verifyWebhook(secret, header, body, nowSec, toleranceSec = 300) {
   return diff === 0;
 }
 async function identityNonce(roomId, signerId, baseDocSha256) {
-  return b64u3(await sha2562(te3.encode(`vp-idp-v1|${roomId}|${signerId}|${baseDocSha256}`)));
+  return b64u3(await sha2562(te4.encode(`vp-idp-v1|${roomId}|${signerId}|${baseDocSha256}`)));
 }
 var GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 var MICROSOFT_ISSUERS = [/^https:\/\/login\.microsoftonline\.com\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/v2\.0$/];
@@ -1085,7 +1909,7 @@ async function verifyIdToken(idToken, check) {
   let ok = false;
   try {
     const key = await subtle3.importKey("jwk", { kty: "RSA", n: check.jwk.n, e: check.jwk.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    ok = await subtle3.verify({ name: "RSASSA-PKCS1-v1_5" }, key, bs3(unb64u2(parts[2])), bs3(te3.encode(`${parts[0]}.${parts[1]}`)));
+    ok = await subtle3.verify({ name: "RSASSA-PKCS1-v1_5" }, key, bs3(unb64u2(parts[2])), bs3(te4.encode(`${parts[0]}.${parts[1]}`)));
   } catch {
     ok = false;
   }
@@ -1119,7 +1943,7 @@ function idTokenSubject(provider, claims) {
 async function keyCheck(publicJwk) {
   if (publicJwk.kty !== "EC" || publicJwk.crv !== "P-256" || typeof publicJwk.x !== "string" || typeof publicJwk.y !== "string") throw new Error("bad_key");
   const canon = `{"crv":"P-256","kty":"EC","x":"${publicJwk.x}","y":"${publicJwk.y}"}`;
-  const h = await sha2562(te3.encode(canon));
+  const h = await sha2562(te4.encode(canon));
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let bits = 0n;
   for (let i = 0; i < 8; i++) bits = bits << 8n | BigInt(h[i]);
@@ -1134,9 +1958,9 @@ ${issuedAtIso}`;
 async function vapidAuthHeader(privateJwk, publicKeyB64u, audience, subject, nowSec, ttlSec = 12 * 3600) {
   if (ttlSec > 24 * 3600) throw new Error("ttl_too_long");
   const key = await subtle3.importKey("jwk", privateJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const head = b64u3(te3.encode('{"typ":"JWT","alg":"ES256"}'));
-  const body = b64u3(te3.encode(JSON.stringify({ aud: audience, exp: nowSec + ttlSec, sub: subject })));
-  const sig = new Uint8Array(await subtle3.sign({ name: "ECDSA", hash: "SHA-256" }, key, bs3(te3.encode(`${head}.${body}`))));
+  const head = b64u3(te4.encode('{"typ":"JWT","alg":"ES256"}'));
+  const body = b64u3(te4.encode(JSON.stringify({ aud: audience, exp: nowSec + ttlSec, sub: subject })));
+  const sig = new Uint8Array(await subtle3.sign({ name: "ECDSA", hash: "SHA-256" }, key, bs3(te4.encode(`${head}.${body}`))));
   return `vapid t=${head}.${body}.${b64u3(sig)}, k=${publicKeyB64u}`;
 }
 export {
@@ -1144,6 +1968,8 @@ export {
   NEXT_STEP_SHARE_LINKS,
   SDK_VERSION,
   VelopactError,
+  buildOfflineArchiveBundle,
+  buildStandardZip,
   sign_chain_exports as chain,
   createRoom,
   sign_crypto_exports as crypto,
@@ -1155,6 +1981,7 @@ export {
   getWorkspacePolicies,
   prepareHandoff,
   resolveSealKeyJwk,
+  sanitizeArchiveFilename,
   verifyFile,
   verifyHash,
   voidRoom

@@ -1,6 +1,14 @@
-# velopact-mcp (v2.0.0)
+# velopact-mcp (v2.1.0)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies).
+[![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
+
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **61 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`) and **5 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+
+- **Cyber Insurance Underwriting Pack ($149):** `https://velopact.com/cyber-insurance-pack` (`velopact_raas_cyber_insurance_pack`)
+- **Pre-SOC 2 Enterprise Deal Clearance ($99):** `https://velopact.com/deal-clearance` (`velopact_audit_deal_clearance`)
+- **MCP Server Security & Tool-Poisoning Audit + Badge ($79):** `https://velopact.com/mcp-security-audit` (`velopact_raas_mcp_security_audit`)
+- **SaaS Auto-Renewal Killer ($29):** `https://velopact.com/renewal-killer` (`velopact_scan_renewal_traps`)
+- **Chargeback-Proof Delivery Seal - Visa CE 3.0 ($29):** `https://velopact.com/chargeback-proof` (`velopact_raas_chargeback_proof_seal`)
 
 Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts it with **AES-256-GCM** locally, uploads ciphertext only to Velopact, stores room keys locally in `~/.velopact/rooms.json` (`0600`), and returns the signing links for you to review and share.
 
@@ -36,10 +44,17 @@ Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts 
 
 ## Remote Bridge Mode (`--remote`)
 
-Need the remote Streamable HTTP server (`https://velopact.com/mcp`, 12 core tools) over stdio instead? Run:
+Need the remote Streamable HTTP server (`https://velopact.com/mcp`, 11 core tools) over stdio instead? Run:
 
 ```bash
 npx -y velopact-mcp --remote
+```
+
+## Docker (Reproducible Non-Root Image)
+
+```bash
+docker build -t velopact-mcp:2.1.0 .
+docker run --rm -i velopact-mcp:2.1.0
 ```
 
 ## Optional Environment Variables

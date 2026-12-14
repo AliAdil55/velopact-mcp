@@ -2,13 +2,16 @@
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **64 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`) and **8 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **67 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`) and **11 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
 
 - **Cyber Insurance Underwriting Pack ($149):** `https://velopact.com/cyber-insurance-pack` (`velopact_raas_cyber_insurance_pack`)
 - **EU AI Act & ISO 42001 Readiness Pack ($149):** `https://velopact.com/eu-ai-act-pack` (`velopact_raas_eu_ai_act_pack`)
+- **HIPAA / GDPR / BAA Data-Processing Readiness Pack ($149):** `https://velopact.com/hipaa-gdpr-pack` (`velopact_raas_hipaa_gdpr_pack`)
 - **Pre-SOC 2 Enterprise Deal Clearance ($99):** `https://velopact.com/deal-clearance` (`velopact_audit_deal_clearance`)
 - **Investor DD IP Chain-of-Title & PIIA Pack ($99):** `https://velopact.com/ip-chain-of-title` (`velopact_raas_ip_chain_of_title`)
 - **MCP Server Security & Tool-Poisoning Audit + Badge ($79):** `https://velopact.com/mcp-security-audit` (`velopact_raas_mcp_security_audit`)
+- **Open-Source SBOM & Copyleft License Risk Audit Pack ($79):** `https://velopact.com/sbom-license-audit` (`velopact_raas_sbom_license_audit`)
+- **Subprocessor & Vendor Drift Monitor + 30-Day Notice Seal ($49):** `https://velopact.com/subprocessor-monitor` (`velopact_raas_subprocessor_monitor`)
 - **SaaS Auto-Renewal Killer ($29):** `https://velopact.com/renewal-killer` (`velopact_scan_renewal_traps`)
 - **Chargeback-Proof Delivery Seal - Visa CE 3.0 ($29):** `https://velopact.com/chargeback-proof` (`velopact_raas_chargeback_proof_seal`)
 - **Silent Redline Contract Diff Seal ($19):** `https://velopact.com/contract-diff-seal` (`velopact_raas_contract_diff_seal`)

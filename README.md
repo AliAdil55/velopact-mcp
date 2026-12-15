@@ -2,7 +2,11 @@
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **73 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **96.4% context reduction**) and **17 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **76 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **96.6% context reduction**) and **20 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+
+- **Deterministic RFP Shredder & FAR/DFARS Compliance Matrix ($99):** `https://velopact.com/rfp-shredder` (`velopact_raas_rfp_shredder`)
+- **EU E-Invoicing Validator — EN 16931 / Factur-X / ZUGFeRD ($49):** `https://velopact.com/eu-einvoice-validator` (`velopact_raas_eu_einvoice_validator`)
+- **B2B Wire & Vendor Bank-Change Anti-BEC Verification Seal ($49):** `https://velopact.com/wire-bec-shield` (`velopact_raas_wire_bec_shield`)
 
 - **NDA Red-Flag Scorer & Counter-Redline Seal ($29):** `https://velopact.com/nda-redflag-scorer` (`velopact_raas_nda_redflag_scorer`)
 - **AI Prompt & Data-Leak DLP Audit ($79):** `https://velopact.com/ai-dlp-audit` (`velopact_raas_ai_dlp_audit`)
@@ -56,7 +60,7 @@ Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts 
 
 ## Remote & Verifiable Code Mode (`--remote` / `--code-mode`)
 
-- **Verifiable Code Mode (3 meta-tools, ~916 tokens for all 73 tools & 17 RaaS packs + Ed25519 receipts, 96.4% context reduction):**
+- **Verifiable Code Mode (3 meta-tools, ~916 tokens for all 76 tools & 20 RaaS packs + Ed25519 receipts, 96.6% context reduction):**
   - Streamable HTTP: `https://velopact.com/mcp/code` (also supports Dual-Host ChatGPT/Claude SEP-1865 MCP Apps UI)
   - Stdio bridge: `npx -y velopact-mcp --code-mode`
 - **Core Remote MCP (`https://velopact.com/mcp`, 11 core tools):** `npx -y velopact-mcp --remote`

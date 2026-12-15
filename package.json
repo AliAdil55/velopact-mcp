@@ -1,7 +1,7 @@
 {
   "name": "velopact-mcp",
   "version": "2.1.0",
-  "description": "Local zero-knowledge MCP server for Velopact (encrypts PDFs with AES-256-GCM on your machine before upload), plus --remote bridge to https://velopact.com/mcp.",
+  "description": "Local zero-knowledge AES-256-GCM e-sign MCP server plus --code-mode (3 meta-tools, 96.4% context savings across 73 tools & 17 Ed25519 RaaS packs) and --remote bridge.",
   "homepage": "https://velopact.com/agents/local",
   "repository": {
     "type": "git",

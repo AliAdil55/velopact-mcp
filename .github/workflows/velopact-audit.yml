@@ -1,0 +1,27 @@
+name: Velopact Cryptographic Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Velopact Cryptographic Audit (SBOM + AI DLP + MCP Security)
+        uses: AliAdil55/velopact-audit-action@v1
+        with:
+          checks: 'all'
+          mcp-url: 'https://velopact.com/mcp'
+          company-name: 'Velopact'
+          fail-on-critical: 'true'

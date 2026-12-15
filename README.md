@@ -2,8 +2,11 @@
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **82 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **97.0% context reduction**) and **26 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **85 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **97.2% context reduction**) and **29 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
 
+- **EU CRA Cyber Resilience Act Readiness & SBOM Pack ($149):** `https://velopact.com/eu-cra-pack` (`velopact_raas_eu_cra_pack`)
+- **Security Audit Evidence Freshness & Policy Pack ($99):** `https://velopact.com/evidence-freshness-pack` (`velopact_raas_evidence_freshness_pack`)
+- **Cloud FinOps & SaaS Seat-Waste Audit Seal ($49):** `https://velopact.com/saas-seat-waste-audit` (`velopact_raas_saas_seat_waste_audit`)
 - **EU DORA ICT Third-Party Register & Resilience Pack ($149):** `https://velopact.com/dora-ict-register` (`velopact_raas_dora_ict_register`)
 - **Brand & Domain Typosquatting / Phishing Radar Seal ($49):** `https://velopact.com/typosquatting-radar` (`velopact_raas_typosquatting_radar`)
 - **Enterprise Data-Breach 72-Hour Notice & Clock Kit ($99):** `https://velopact.com/breach-notice-kit` (`velopact_raas_breach_notice_kit`)

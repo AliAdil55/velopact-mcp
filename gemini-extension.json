@@ -1,11 +1,15 @@
 {
   "name": "velopact",
-  "version": "2.1.0",
-  "description": "Zero-knowledge e-signatures (AES-256-GCM), SHA-256 + Ed25519 seal verification, and deterministic document and invoice tools via Velopact MCP.",
+  "version": "2.2.0",
+  "description": "Zero-knowledge e-signatures (AES-256-GCM), 86 MCP tools in 916-token Verifiable Code Mode (97.2% savings), and 30 Ed25519 compliance/security RaaS packs.",
   "mcpServers": {
     "velopact": {
-      "description": "Velopact core remote MCP server (12 core tools on /mcp; 56 in the full set on /mcp/all). For local PDF encryption use npx -y velopact-mcp.",
+      "description": "Velopact core remote MCP server (11 core tools on /mcp; 86 tools in 916 tokens on /mcp/code). For local PDF encryption use npx -y velopact-mcp.",
       "httpUrl": "https://velopact.com/mcp"
+    },
+    "velopact-code": {
+      "description": "Velopact Verifiable Code Mode remote MCP (all 86 tools & 30 RaaS packs in 3 meta-tools / ~916 tokens = 97.2% savings, no API key).",
+      "httpUrl": "https://velopact.com/mcp/code"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "velopact-mcp",
-  "version": "2.1.0",
-  "description": "Local zero-knowledge AES-256-GCM e-sign MCP server plus --code-mode (3 meta-tools, 96.4% context savings across 73 tools & 17 Ed25519 RaaS packs) and --remote bridge.",
+  "version": "2.2.0",
+  "description": "Local zero-knowledge AES-256-GCM e-sign MCP server plus --code-mode (3 meta-tools, 97.2% context savings across 86 tools & 30 Ed25519 RaaS packs) and --remote bridge.",
   "homepage": "https://velopact.com/agents/local",
   "repository": {
     "type": "git",

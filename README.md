@@ -1,4 +1,4 @@
-# velopact-mcp (v2.1.0)
+# velopact-mcp (v2.2.0)
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
@@ -79,8 +79,8 @@ Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts 
 ## Docker (Reproducible Non-Root Image)
 
 ```bash
-docker build -t velopact-mcp:2.1.0 .
-docker run --rm -i velopact-mcp:2.1.0
+docker build -t velopact-mcp:2.2.0 .
+docker run --rm -i velopact-mcp:2.2.0
 ```
 
 ## Optional Environment Variables

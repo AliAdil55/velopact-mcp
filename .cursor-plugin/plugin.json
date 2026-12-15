@@ -1,0 +1,28 @@
+{
+  "name": "velopact-mcp",
+  "displayName": "Velopact MCP & Verifiable Code Mode",
+  "version": "2.2.0",
+  "description": "Zero-knowledge AES-256-GCM e-signatures, 86 live MCP tools compressed into 916 tokens via Verifiable Code Mode (97.2% savings), and 30 Ed25519 compliance and security packs.",
+  "author": {
+    "name": "Ali Wisam Adil",
+    "email": "ali@velopact.com",
+    "url": "https://velopact.com"
+  },
+  "homepage": "https://velopact.com/code-mode",
+  "repository": "https://github.com/AliAdil55/velopact-mcp",
+  "license": "MIT",
+  "icon": "https://velopact.com/icon-512.png",
+  "keywords": [
+    "mcp",
+    "code-mode",
+    "e-signature",
+    "security",
+    "compliance",
+    "ed25519",
+    "zero-knowledge",
+    "sbom",
+    "wcag",
+    "dmarc"
+  ],
+  "mcpServers": "./mcp.json"
+}

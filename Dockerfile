@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.title="velopact-mcp" \
       org.opencontainers.image.url="https://velopact.com/agents/local" \
       org.opencontainers.image.source="https://github.com/AliAdil55/velopact-mcp" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.version="2.1.0"
+      org.opencontainers.image.version="2.2.0"
 
 WORKDIR /app
 

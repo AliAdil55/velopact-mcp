@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "velopact-code": {
+      "url": "https://velopact.com/mcp/code"
+    },
+    "velopact-local": {
+      "command": "npx",
+      "args": ["-y", "velopact-mcp"]
+    }
+  }
+}

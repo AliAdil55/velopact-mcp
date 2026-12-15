@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 (2026-12-15)
+- Milestone 30 sync: updated package metadata, Official MCP Registry `server.json` (added `/mcp/code` Streamable HTTP remote), Gemini CLI extension manifest, and Cline `llms-install.md` to **86 live Remote MCP tools**, **30 pay-per-outcome Ed25519 RaaS packs** (including Enterprise MSA & SLA Liability-Cap Scorer, EU CRA, EU DORA, Audit Evidence Freshness, Cloud FinOps, PCI-DSS 6.4.3, AI Model Licenses, and 72-Hour Breach Kit), and **97.2% Verifiable Code Mode** token savings (916 vs 33,059 tokens).
+- Added official Cursor Marketplace plugin manifests (`.cursor-plugin/plugin.json` and `.cursor-plugin/mcp.json`).
+
 ## 2.1.0 (2026-12-11)
 - Offline verifiable ZIP archive (W101 / v2): rebuilt bundled `sdk-bundle.mjs` from `@velopact/sign@1.1.0`; `velopact_local_archive` now writes the unified self-contained ZIP (`signed.pdf`, `archive.json` v2 with Ed25519 completion seal, `seal-keys.json`, offline `verify.html`, `README.txt`).
 

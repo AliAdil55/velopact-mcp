@@ -2,8 +2,9 @@
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **85 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **97.2% context reduction**) and **29 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **86 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **97.2% context reduction**) and **30 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
 
+- **Enterprise MSA & SLA Liability-Cap Scorer ($79):** `https://velopact.com/msa-liability-scorer` (`velopact_raas_msa_liability_scorer`)
 - **EU CRA Cyber Resilience Act Readiness & SBOM Pack ($149):** `https://velopact.com/eu-cra-pack` (`velopact_raas_eu_cra_pack`)
 - **Security Audit Evidence Freshness & Policy Pack ($99):** `https://velopact.com/evidence-freshness-pack` (`velopact_raas_evidence_freshness_pack`)
 - **Cloud FinOps & SaaS Seat-Waste Audit Seal ($49):** `https://velopact.com/saas-seat-waste-audit` (`velopact_raas_saas_seat_waste_audit`)
@@ -70,7 +71,7 @@ Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts 
 
 ## Remote & Verifiable Code Mode (`--remote` / `--code-mode`)
 
-- **Verifiable Code Mode (3 meta-tools, ~916 tokens for all 79 tools & 23 RaaS packs + Ed25519 receipts, 96.9% context reduction):**
+- **Verifiable Code Mode (3 meta-tools, ~916 tokens for all 86 tools & 30 RaaS packs + Ed25519 receipts, 97.2% context reduction):**
   - Streamable HTTP: `https://velopact.com/mcp/code` (also supports Dual-Host ChatGPT/Claude SEP-1865 MCP Apps UI)
   - Stdio bridge: `npx -y velopact-mcp --code-mode`
 - **Core Remote MCP (`https://velopact.com/mcp`, 11 core tools):** `npx -y velopact-mcp --remote`

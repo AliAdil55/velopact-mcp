@@ -2,8 +2,11 @@
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **67 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`) and **11 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **70 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **96.2% context reduction**) and **14 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
 
+- **ADA / WCAG 2.2 AA & EU EAA Lawsuit-Shield + VPAT 2.5 Pack ($149):** `https://velopact.com/wcag-vpat-pack` (`velopact_raas_wcag_vpat_pack`)
+- **CIPA / ECPA Tracking-Pixel & GPC Pre-Load Seal ($99):** `https://velopact.com/cipa-pixel-shield` (`velopact_raas_cipa_pixel_shield`)
+- **Outlook 550 5.7.515 & Gmail/Yahoo Deliverability Rescue ($49):** `https://velopact.com/dmarc-550-rescue` (`velopact_raas_dmarc_550_rescue`)
 - **Cyber Insurance Underwriting Pack ($149):** `https://velopact.com/cyber-insurance-pack` (`velopact_raas_cyber_insurance_pack`)
 - **EU AI Act & ISO 42001 Readiness Pack ($149):** `https://velopact.com/eu-ai-act-pack` (`velopact_raas_eu_ai_act_pack`)
 - **HIPAA / GDPR / BAA Data-Processing Readiness Pack ($149):** `https://velopact.com/hipaa-gdpr-pack` (`velopact_raas_hipaa_gdpr_pack`)
@@ -50,7 +53,7 @@ Your AI agent reads a local PDF or Markdown draft on **your machine**, encrypts 
 
 ## Remote & Verifiable Code Mode (`--remote` / `--code-mode`)
 
-- **Verifiable Code Mode (3 meta-tools, ~950 tokens for all 67 tools & 11 RaaS packs + Ed25519 receipts):**
+- **Verifiable Code Mode (3 meta-tools, ~916 tokens for all 70 tools & 14 RaaS packs + Ed25519 receipts, 96.2% context reduction):**
   - Streamable HTTP: `https://velopact.com/mcp/code` (also supports Dual-Host ChatGPT/Claude SEP-1865 MCP Apps UI)
   - Stdio bridge: `npx -y velopact-mcp --code-mode`
 - **Core Remote MCP (`https://velopact.com/mcp`, 11 core tools):** `npx -y velopact-mcp --remote`

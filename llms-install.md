@@ -3,9 +3,9 @@
 Connect Cline, Claude Code, Cursor, Windsurf, or VS Code Copilot to Velopact in one step.
 
 ## Option 1: Remote Streamable HTTP (Zero Local Install, No API Key)
-- **Verifiable Code Mode (3 meta-tools, ~916 tokens covering all 70 tools & 14 RaaS packs + Ed25519 receipts, 96.2% context reduction):** `https://velopact.com/mcp/code`
+- **Verifiable Code Mode (3 meta-tools, ~916 tokens covering all 73 tools & 17 RaaS packs + Ed25519 receipts, 96.4% context reduction):** `https://velopact.com/mcp/code`
 - Core tools (11 tools, under 4,000 tokens): `https://velopact.com/mcp`
-- Full catalog (70 tools including all 14 Velopact RaaS packs): `https://velopact.com/mcp/all`
+- Full catalog (73 tools including all 17 Velopact RaaS packs): `https://velopact.com/mcp/all`
 
 ```json
 {
@@ -46,3 +46,6 @@ Encrypts local PDFs and Markdown drafts with AES-256-GCM on your machine before 
 - `velopact_raas_wcag_vpat_pack` (https://velopact.com/wcag-vpat-pack)
 - `velopact_raas_cipa_pixel_shield` (https://velopact.com/cipa-pixel-shield)
 - `velopact_raas_dmarc_550_rescue` (https://velopact.com/dmarc-550-rescue)
+- `velopact_raas_nda_redflag_scorer` (https://velopact.com/nda-redflag-scorer)
+- `velopact_raas_ai_dlp_audit` (https://velopact.com/ai-dlp-audit)
+- `velopact_raas_vendor_risk_kit` (https://velopact.com/vendor-risk-kit)

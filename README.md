@@ -2,8 +2,11 @@
 
 [![Velopact MCP Security Audit A+ (95/100)](https://velopact.com/api/raas/mcp-badge?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab&grade=A%2B&score=95&label=Velopact%20MCP%20Audit)](https://velopact.com/verify?hash=95c270fbb2d600eaae377750fc803a58be3fd96340174427d7776fd7357825ab)
 
-Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **79 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **96.9% context reduction**) and **23 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
+Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **82 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **97.0% context reduction**) and **26 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
 
+- **EU DORA ICT Third-Party Register & Resilience Pack ($149):** `https://velopact.com/dora-ict-register` (`velopact_raas_dora_ict_register`)
+- **Brand & Domain Typosquatting / Phishing Radar Seal ($49):** `https://velopact.com/typosquatting-radar` (`velopact_raas_typosquatting_radar`)
+- **Enterprise Data-Breach 72-Hour Notice & Clock Kit ($99):** `https://velopact.com/breach-notice-kit` (`velopact_raas_breach_notice_kit`)
 - **PCI-DSS v4.0.1 Req 6.4.3 & 11.6.1 Script Integrity Shield ($149):** `https://velopact.com/pci-script-shield` (`velopact_raas_pci_script_shield`)
 - **Open-Source AI Model & Dataset Commercial License Audit ($79):** `https://velopact.com/ai-model-license-audit` (`velopact_raas_ai_model_license_audit`)
 - **SaaS Pricing & Enterprise Order-Form Margin Leak Auditor ($49):** `https://velopact.com/order-form-margin-audit` (`velopact_raas_order_form_margin_audit`)

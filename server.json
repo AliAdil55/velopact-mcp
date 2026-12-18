@@ -5,6 +5,10 @@
   "description": "Zero-knowledge e-sign, 86 MCP tools in 916-token Code Mode (97.2% savings), 30 Ed25519 RaaS packs.",
   "version": "2.2.0",
   "websiteUrl": "https://velopact.com/code-mode",
+  "repository": {
+    "url": "https://github.com/AliAdil55/velopact-mcp",
+    "source": "github"
+  },
   "icons": [
     {
       "src": "https://velopact.com/icon-512.png",

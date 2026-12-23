@@ -4,6 +4,8 @@
 [![GitHub Marketplace: Velopact Cryptographic Audit](https://img.shields.io/badge/GitHub_Marketplace-Velopact_Audit_Action-111111?logo=githubactions)](https://github.com/marketplace/actions/velopact-cryptographic-audit)
 [![Jsonry Verified MCP Server](https://img.shields.io/badge/Jsonry-Verified_MCP_Server_%2333_of_5622-0F766E)](https://jsonry.com/s/com.velopact/velopact-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-aliadil55-velopact-mcp-575d893d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-aliadil55-velopact-mcp-575d893d)
+
 Local zero-knowledge MCP server for [Velopact](https://velopact.com/agents/local) (Node 20+, zero runtime npm dependencies). Also exposes **86 live Remote MCP tools** at `https://velopact.com/mcp/all` (11 core tools at `https://velopact.com/mcp`, or **3 Verifiable Code Mode meta-tools** at `https://velopact.com/mcp/code` using ~916 tokens = **97.2% context reduction**) and **30 pay-per-outcome Ed25519 RaaS packs** at [https://velopact.com/raas](https://velopact.com/raas):
 
 - **Enterprise MSA & SLA Liability-Cap Scorer ($79):** `https://velopact.com/msa-liability-scorer` (`velopact_raas_msa_liability_scorer`)
